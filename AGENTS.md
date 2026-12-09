@@ -24,14 +24,14 @@ Run every workspace task through the root `Justfile`:
 Omit `[package]` to run the action for every package. The root generates native Just subrecipes from every direct `extensions/*` directory that contains both `package.json` and `Justfile`; run `just sync` after adding or removing a package. Adding one needs no root task change.
 
 Each extension owns its own `Justfile`, `tsconfig.json`, package manifest and tests.
-Tests are colocated in `extensions/<name>/tests`. Test observable behavior and keep Pi APIs at the boundary.
+Source lives in `extensions/<name>/src`, and tests live in `extensions/<name>/tests`. Test observable behavior and keep Pi APIs at the boundary.
 
 ## Tooling
 
 The root `.oxlintrc.json` and `.oxfmtrc.json` apply to every package, so a package is only linted correctly when its `tsconfig.json` includes the files it ships.
 `oxlint` runs with type-aware rules enabled, treats warnings as failures, and enforces the rule set from the `code-quality` skill: no nested ternaries, no empty blocks, no stateless class members and no static-only classes.
 It also caps function complexity at 18, block nesting at 3 and parameters at 5; Pi callbacks need 5 parameters, so a wider signature belongs in an options object.
-The complexity cap is a ratchet set to the current worst function in `extensions/header/index.ts`, not a target.
+The complexity cap is a ratchet set to the current worst function in `extensions/header/src/index.ts`, not a target.
 `.oxfmtrc.json` sorts imports and `package.json` keys.
 
 TypeScript 7 supplies the native `tsc`. Editors get lint and format through the `Oxc` Zed extension and matching `oxlint` and `oxfmt` binaries in the Nix shell; `.zed/settings.json` pins the `tsgo` TypeScript server to the version in the root manifest.

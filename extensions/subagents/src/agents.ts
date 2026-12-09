@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import { parseFrontmatter } from "@earendil-works/pi-coding-agent";
 
-export const AGENTS_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "agents");
+export const AGENTS_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "agents");
 
 const THINKING_LEVELS = ["off", "minimal", "low", "medium", "high", "xhigh", "max"];
 

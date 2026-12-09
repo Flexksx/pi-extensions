@@ -9,7 +9,7 @@
   ],
   "license": "MIT",
   "files": [
-    "**/*.ts",
+    "src/**/*.ts",
     "CHANGELOG.md",
     "README.md",
     "!tests/**"
@@ -30,7 +30,7 @@
   },
   "pi": {
     "extensions": [
-      "./index.ts"
+      "./src/index.ts"
     ]
   }
 }

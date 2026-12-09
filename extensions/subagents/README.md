@@ -44,25 +44,25 @@ flowchart LR
   session --> agents
 ```
 
-| Module             | Job                                                                                                           |
-| ------------------ | ------------------------------------------------------------------------------------------------------------- |
-| `index.ts`         | Composition root: builds the proxy and manager, registers tools, renderers, the command and events.           |
-| `command.ts`       | `/subagents`: picks a run and opens the teleport overlay.                                                     |
-| `manager.ts`       | Owns runs: spawn, drive, foreground wait, ask, reply, user input, abort, shutdown, messages to the main chat. |
-| `child-session.ts` | Builds one child `AgentSession` with the SDK.                                                                 |
-| `tool-proxy.ts`    | Splits an agent's tools into local built-ins and proxied main-session tools.                                  |
-| `run.ts`           | State of one run and its live activity.                                                                       |
-| `agents.ts`        | Loads and validates `agents/*.md`.                                                                            |
-| `protocol.ts`      | Tool names, chat message types, and the shapes shared by tools and renderers.                                 |
-| `text.ts`          | Result truncation and error text.                                                                             |
-| `tools/`           | Tool definitions only: `subagent`, `reply_to_subagent`, and the child's bridge tools.                         |
-| `ui/`              | Rendering only: widget, teleport overlay, transcript, chat boxes, tool row, glimpse line, renderer capture.   |
+| Module                 | Job                                                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `src/index.ts`         | Composition root: builds the proxy and manager, registers tools, renderers, the command and events.           |
+| `src/command.ts`       | `/subagents`: picks a run and opens the teleport overlay.                                                     |
+| `src/manager.ts`       | Owns runs: spawn, drive, foreground wait, ask, reply, user input, abort, shutdown, messages to the main chat. |
+| `src/child-session.ts` | Builds one child `AgentSession` with the SDK.                                                                 |
+| `src/tool-proxy.ts`    | Splits an agent's tools into local built-ins and proxied main-session tools.                                  |
+| `src/run.ts`           | State of one run and its live activity.                                                                       |
+| `src/agents.ts`        | Loads and validates `agents/*.md`.                                                                            |
+| `src/protocol.ts`      | Tool names, chat message types, and the shapes shared by tools and renderers.                                 |
+| `src/text.ts`          | Result truncation and error text.                                                                             |
+| `src/tools/`           | Tool definitions only: `subagent`, `reply_to_subagent`, and the child's bridge tools.                         |
+| `src/ui/`              | Rendering only: widget, teleport overlay, transcript, chat boxes, tool row, glimpse line, renderer capture.   |
 
 `.dependency-cruiser.cjs` enforces the layering: no cycles, leaves import nothing local, `manager` knows no tools or UI, `tools/` never render, `ui/` never drives runs, and only `index.ts` wires.
 Check it from this directory:
 
 ```bash
-npx -y -p typescript -p dependency-cruiser@16 depcruise --config .dependency-cruiser.cjs index.ts
+npx -y -p typescript -p dependency-cruiser@16 depcruise --config .dependency-cruiser.cjs src/index.ts
 ```
 
 ## How it works

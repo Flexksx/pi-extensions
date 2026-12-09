@@ -1,4 +1,4 @@
-const local = "^(?!node_modules)[^/]+\\.ts$|^(tools|ui)/";
+const local = "^src/";
 
 module.exports = {
   forbidden: [
@@ -6,44 +6,44 @@ module.exports = {
     {
       name: "leaves-import-nothing-local",
       severity: "error",
-      from: { path: "^(agents|protocol|text|tool-proxy)\\.ts$" },
+      from: { path: "^src/(agents|protocol|text|tool-proxy)\\.ts$" },
       to: { path: local },
     },
     {
       name: "run-is-domain-state",
       severity: "error",
-      from: { path: "^run\\.ts$" },
-      to: { path: local, pathNot: "^(agents|protocol)\\.ts$" },
+      from: { path: "^src/run\\.ts$" },
+      to: { path: local, pathNot: "^src/(agents|protocol)\\.ts$" },
     },
     {
       name: "child-session-builds-sessions-only",
       severity: "error",
-      from: { path: "^child-session\\.ts$" },
-      to: { path: local, pathNot: "^agents\\.ts$" },
+      from: { path: "^src/child-session\\.ts$" },
+      to: { path: local, pathNot: "^src/agents\\.ts$" },
     },
     {
       name: "manager-knows-no-tools-or-ui",
       severity: "error",
-      from: { path: "^manager\\.ts$" },
-      to: { path: "^(tools|ui)/|^(command|index)\\.ts$" },
+      from: { path: "^src/manager\\.ts$" },
+      to: { path: "^src/(tools|ui)/|^src/(command|index)\\.ts$" },
     },
     {
       name: "tools-do-not-render",
       severity: "error",
-      from: { path: "^tools/" },
-      to: { path: "^ui/|^(command|index|child-session)\\.ts$" },
+      from: { path: "^src/tools/" },
+      to: { path: "^src/ui/|^src/(command|index|child-session)\\.ts$" },
     },
     {
       name: "ui-only-renders",
       severity: "error",
-      from: { path: "^ui/" },
-      to: { path: "^tools/|^(manager|child-session|tool-proxy|command|index)\\.ts$" },
+      from: { path: "^src/ui/" },
+      to: { path: "^src/tools/|^src/(manager|child-session|tool-proxy|command|index)\\.ts$" },
     },
     {
       name: "only-index-wires",
       severity: "error",
-      from: { pathNot: "^index\\.ts$" },
-      to: { path: "^index\\.ts$" },
+      from: { pathNot: "^src/index\\.ts$" },
+      to: { path: "^src/index\\.ts$" },
     },
   ],
   options: {

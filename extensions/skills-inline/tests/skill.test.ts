@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { matchSkill, SkillMatchKind, type Skill } from "../skill.ts";
+import { matchSkill, SkillMatchKind, type Skill } from "../src/skill.ts";
 
 const skills: Skill[] = [
   { name: "code-quality", path: "/skills/code-quality" },
