@@ -3,3 +3,8 @@ packages:
 
 allowBuilds:
   protobufjs: true
+
+packageExtensions:
+  dependency-cruiser@17.3.2:
+    dependencies:
+      typescript: 5.9.3

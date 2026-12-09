@@ -3,6 +3,7 @@
 ## Project map
 
 - `extensions/header` publishes `@flexksx/pi-header`, which renders the Pi session header.
+  It keeps a pure renderer core in `src` and every Pi effect in `src/index.ts`.
 - `extensions/skills-inline` publishes `@flexksx/pi-skills-inline`, which selects and invokes installed skills.
 - `extensions/subagents` publishes `@flexksx/pi-subagents`, which runs child Pi sessions and owns its UI, tools and lifecycle.
 - The root is a private pnpm workspace coordinator. It never publishes a Pi extension.
@@ -33,5 +34,7 @@ The root `.oxlintrc.json` and `.oxfmtrc.json` apply to every package, so a packa
 It also caps function complexity at 18, block nesting at 3 and parameters at 5; Pi callbacks need 5 parameters, so a wider signature belongs in an options object.
 The complexity cap is a ratchet set to the current worst function in `extensions/header/src/index.ts`, not a target.
 `.oxfmtrc.json` sorts imports and `package.json` keys.
+
+`pnpm-workspace.yaml` injects a JavaScript TypeScript 5 into `dependency-cruiser`, because the root `typescript` 7 is a native port without a JavaScript API, and `dependency-cruiser` needs that API to follow `.ts` imports.
 
 TypeScript 7 supplies the native `tsc`. Editors get lint and format through the `Oxc` Zed extension and matching `oxlint` and `oxfmt` binaries in the Nix shell; `.zed/settings.json` pins the `tsgo` TypeScript server to the version in the root manifest.

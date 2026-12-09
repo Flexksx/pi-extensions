@@ -1,0 +1,150 @@
+=== card 100 ===
+
+
+
+
+╭─ π 1.7.0 ───────────────────────────────────────────┬────────────────────────────────────────────╮
+│                 afternoon, Flexksx                  │ Context                                    │
+│                                                     │ ██░░░░░░░░ 21% 43k/200k                    │
+│                 ██████████████████                  │ $1.73                                      │
+│                  ████        ████                   │                                            │
+│                  ████        ████                   │ Tips                                       │
+│                  ████        ████                   │ /model     switch model mid-session        │
+│                  ████        ████                   │ /tree      browse this session's branches  │
+│                  ████        ████▄                  │ /compact   summarize to free context       │
+│                                                     │ /export    write the session to HTML       │
+│                  Claude Sonnet 4.5                  │                                            │
+│              effort:medium · anthropic              │                                            │
+│        /home/someone/Projects/pi-extensions         │                                            │
+╰─────────────────────────────────────────────────────┴────────────────────────────────────────────╯
+=== strip 100 ===
+╭─ π 1.7.0 ────────────────────────────────────────────────────────────────────────────────────────╮
+│ ◆ Claude Sonnet 4.5 · effort:medium · anthropic                                                  │
+│ ██░░░░░░░░ 21%  43k/200k                             $1.73  /home/someone/Projects/pi-extensions │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+=== card 80 ===
+
+
+
+
+╭─ π 1.7.0 ────────────────────────────────┬───────────────────────────────────╮
+│            afternoon, Flexksx            │ Context                           │
+│                                          │ ██░░░░░░░░ 21% 43k/200k           │
+│           ██████████████████             │ $1.73                             │
+│            ████        ████              │                                   │
+│            ████        ████              │ Tips                              │
+│            ████        ████              │ /model     switch model mid-se[0m...[0m │
+│            ████        ████              │ /tree      browse this session[0m...[0m │
+│            ████        ████▄             │ /compact   summarize to free c[0m...[0m │
+│                                          │ /export    write the session t[0m...[0m │
+│            Claude Sonnet 4.5             │                                   │
+│        effort:medium · anthropic         │                                   │
+│   /home/someone/Projects/pi-extensions   │                                   │
+╰──────────────────────────────────────────┴───────────────────────────────────╯
+=== strip 80 ===
+╭─ π 1.7.0 ────────────────────────────────────────────────────────────────────╮
+│ ◆ Claude Sonnet 4.5 · effort:medium · anthropic                              │
+│ ██░░░░░░░░ 21%  43k/200k         $1.73  /home/someone/Projects/pi-extensions │
+╰──────────────────────────────────────────────────────────────────────────────╯
+=== card 60 ===
+
+
+
+
+╭─ π 1.7.0 ────────────────────────────────────────────────╮
+│ afternoon, Flexksx                                       │
+│                                                          │
+│ ██████████████████                                       │
+│  ████        ████                                        │
+│  ████        ████                                        │
+│  ████        ████                                        │
+│  ████        ████                                        │
+│  ████        ████▄                                       │
+│                                                          │
+│ Claude Sonnet 4.5                                        │
+│ effort:medium · anthropic                                │
+│ /home/someone/Projects/pi-extensions                     │
+│                                                          │
+│ Context                                                  │
+│ ██░░░░░░░░ 21% 43k/200k                                  │
+│ $1.73                                                    │
+│                                                          │
+│ Tips                                                     │
+│ /model     switch model mid-session                      │
+│ /tree      browse this session's branches                │
+│ /compact   summarize to free context                     │
+│ /export    write the session to HTML                     │
+╰──────────────────────────────────────────────────────────╯
+=== strip 60 ===
+╭─ π 1.7.0 ────────────────────────────────────────────────╮
+│ ◆ Claude Sonnet 4.5 · effort:medium · anthropic          │
+│ ██░░░░░░░░ 21%  43k/200k                                 │
+╰──────────────────────────────────────────────────────────╯
+=== card 40 ===
+
+
+
+
+╭─ π 1.7.0 ────────────────────────────╮
+│ afternoon, Flexksx                   │
+│                                      │
+│ ██████████████████                   │
+│  ████        ████                    │
+│  ████        ████                    │
+│  ████        ████                    │
+│  ████        ████                    │
+│  ████        ████▄                   │
+│                                      │
+│ Claude Sonnet 4.5                    │
+│ effort:medium · anthropic            │
+│ /home/someone/Projects/pi-extensions │
+│                                      │
+│ Context                              │
+│ ██░░░░░░░░ 21% 43k/200k              │
+│ $1.73                                │
+│                                      │
+│ Tips                                 │
+│ /model     switch model mid-session  │
+│ /tree      browse this session's [0m...[0m │
+│ /compact   summarize to free context │
+│ /export    write the session to HTML │
+╰──────────────────────────────────────╯
+=== strip 40 ===
+╭─ π 1.7.0 ────────────────────────────╮
+│ ◆ Claude Sonnet 4.5 · effort:medi[0m...[0m │
+│ ██░░░░░░░░ 21%  43k/200k             │
+╰──────────────────────────────────────╯
+=== card 20 ===
+
+
+
+
+╭─ π 1.7.0 ────────╮
+│ afternoon, Fl[0m...[0m │
+│                  │
+│ █████████████[0m...[0m │
+│  ████        [0m...[0m │
+│  ████        [0m...[0m │
+│  ████        [0m...[0m │
+│  ████        [0m...[0m │
+│  ████        [0m...[0m │
+│                  │
+│ Claude Sonnet[0m...[0m │
+│ effort:medium[0m...[0m │
+│ /home/someone[0m...[0m │
+│                  │
+│ Context          │
+│ ██░░░░░░░░ 21[0m...[0m │
+│ $1.73            │
+│                  │
+│ Tips             │
+│ /model     sw[0m...[0m │
+│ /tree      br[0m...[0m │
+│ /compact   su[0m...[0m │
+│ /export    wr[0m...[0m │
+╰──────────────────╯
+=== strip 20 ===
+╭─ π 1.7.0 ────────╮
+│ ◆ Claude Sonn[0m...[0m │
+│ ██░░░░░░░░ 21[0m...[0m │
+╰──────────────────╯

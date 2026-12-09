@@ -1,0 +1,108 @@
+import { execFileSync } from "node:child_process";
+import { homedir, userInfo } from "node:os";
+
+import type { ExtensionContext } from "@earendil-works/pi-coding-agent";
+
+import { UNKNOWN_VALUE_GLYPH } from "./format.ts";
+import {
+  greetingOf,
+  knownUsage,
+  type ModelStatus,
+  type SessionStatus,
+  spendOf,
+  unknownUsage,
+  type Usage,
+} from "./status.ts";
+
+export interface Operator {
+  readonly name: string;
+  readonly home: string;
+}
+
+const NO_MODEL = "no model";
+const DEFAULT_EFFORT = "off";
+const NAME_SEPARATOR = /\s+/;
+const HOME_SEPARATOR = "/";
+const HOME_GLYPH = "~";
+
+const gitName = (): string => {
+  try {
+    return execFileSync("git", ["config", "user.name"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch {
+    return "";
+  }
+};
+
+const capitalise = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1);
+
+const operatorName = (): string => {
+  const configured = process.env.PI_HEADER_NAME?.trim();
+  if (configured) {
+    return configured;
+  }
+  const fromGit = gitName().split(NAME_SEPARATOR)[0];
+  if (fromGit) {
+    return capitalise(fromGit);
+  }
+  return capitalise(userInfo().username);
+};
+
+export const readOperator = (): Operator => ({
+  name: operatorName(),
+  home: homedir(),
+});
+
+type BranchEntries = ReturnType<ExtensionContext["sessionManager"]["getBranch"]>;
+
+export const sessionCost = (entries: BranchEntries): number => {
+  let total = 0;
+  for (const entry of entries) {
+    if (entry.type !== "message" || entry.message.role !== "assistant") {
+      continue;
+    }
+    total += entry.message.usage?.cost?.total ?? 0;
+  }
+  return total;
+};
+
+export const shortenDirectory = (path: string, home: string): string =>
+  path.startsWith(`${home}${HOME_SEPARATOR}`)
+    ? `${HOME_GLYPH}${HOME_SEPARATOR}${path.slice(home.length + 1)}`
+    : path;
+
+const usageOf = (context: ExtensionContext): Usage => {
+  const reported = context.getContextUsage();
+  if (!reported || reported.tokens === null) {
+    return unknownUsage;
+  }
+  if (reported.contextWindow <= 0) {
+    return unknownUsage;
+  }
+  return knownUsage(reported.tokens, reported.contextWindow);
+};
+
+const modelStatusOf = (context: ExtensionContext): ModelStatus => {
+  const model = context.model;
+  return {
+    name: model?.name || model?.id || NO_MODEL,
+    provider: model?.provider ?? UNKNOWN_VALUE_GLYPH,
+    effort: model?.reasoning
+      ? { kind: "available", level: context.thinkingLevel ?? DEFAULT_EFFORT }
+      : { kind: "unavailable" },
+  };
+};
+
+export const readSessionStatus = (
+  context: ExtensionContext,
+  operator: Operator,
+  now: Date,
+): SessionStatus => ({
+  greeting: greetingOf(now.getHours(), operator.name),
+  model: modelStatusOf(context),
+  usage: usageOf(context),
+  spend: spendOf(sessionCost(context.sessionManager.getBranch())),
+  directory: shortenDirectory(context.cwd, operator.home),
+});
