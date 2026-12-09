@@ -9,7 +9,7 @@ import {
   trailingTrimmed,
   type VisibleFrame,
 } from "./box.ts";
-import { formatModelSubtitle, formatSpend, formatUsage, gaugeOf, renderGauge } from "./format.ts";
+import { formatModelSubtitle, formatSpend, formatUsage, renderGauge } from "./format.ts";
 import type { LiveHeader } from "./header-state.ts";
 import type { Palette } from "./palette.ts";
 
@@ -48,7 +48,7 @@ const tipRow = (palette: Palette, tip: readonly [string, string]): string => {
 
 const cardRows = (header: LiveHeader, palette: Palette): CardRow[] => {
   const { status } = header;
-  const gauge = renderGauge(gaugeOf(status.usage), palette);
+  const gauge = renderGauge(status.usage, palette);
   const usageText = palette.tone("dim", formatUsage(status.usage));
   const greeting = palette.emphasis(`${status.greeting.period}, ${status.greeting.name}`);
   const art = PI_ART.map((line) => {

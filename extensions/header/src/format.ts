@@ -77,15 +77,6 @@ export const formatModelSubtitle = (model: ModelStatus): string => {
   return `${formatEffort(model.effort)}${MODEL_SUBTITLE_SEPARATOR}${model.provider}`;
 };
 
-export type Gauge =
-  | { readonly kind: "unknown" }
-  | {
-      readonly kind: "reading";
-      readonly percent: number;
-      readonly filled: number;
-      readonly tone: Tone;
-    };
-
 interface ToneThreshold {
   readonly minPercent: number;
   readonly tone: Tone;
@@ -107,30 +98,15 @@ const filledCellsOf = (percent: number): number => {
   return Math.min(GAUGE_CELLS, Math.round((percent / FULL_PERCENT) * GAUGE_CELLS));
 };
 
-export const gaugeOf = (usage: Usage): Gauge => {
+export const renderGauge = (usage: Usage, palette: Palette): string => {
   const percent = percentOf(usage);
   if (percent === null) {
-    return { kind: "unknown" };
+    const empty = palette.tone("dim", EMPTY_CELL.repeat(GAUGE_CELLS));
+    return `${empty} ${palette.tone("dim", UNKNOWN_GAUGE_LABEL)}`;
   }
-  return {
-    kind: "reading",
-    percent,
-    filled: filledCellsOf(percent),
-    tone: toneOf(percent),
-  };
-};
-
-export const renderGauge = (gauge: Gauge, palette: Palette): string => {
-  switch (gauge.kind) {
-    case "unknown": {
-      const empty = palette.tone("dim", EMPTY_CELL.repeat(GAUGE_CELLS));
-      return `${empty} ${palette.tone("dim", UNKNOWN_GAUGE_LABEL)}`;
-    }
-    case "reading": {
-      const filled = palette.tone(gauge.tone, FILLED_CELL.repeat(gauge.filled));
-      const empty = palette.tone("dim", EMPTY_CELL.repeat(GAUGE_CELLS - gauge.filled));
-      const label = palette.tone(gauge.tone, `${Math.round(gauge.percent)}%`);
-      return `${filled}${empty} ${label}`;
-    }
-  }
+  const tone = toneOf(percent);
+  const filled = filledCellsOf(percent);
+  const cells = palette.tone(tone, FILLED_CELL.repeat(filled));
+  const rest = palette.tone("dim", EMPTY_CELL.repeat(GAUGE_CELLS - filled));
+  return `${cells}${rest} ${palette.tone(tone, `${Math.round(percent)}%`)}`;
 };

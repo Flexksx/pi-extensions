@@ -7,9 +7,9 @@ import {
   formatSpend,
   formatTokens,
   formatUsage,
-  gaugeOf,
   renderGauge,
 } from "../src/format.ts";
+import type { Palette } from "../src/palette.ts";
 import { knownUsage, spendOf, unknownUsage } from "../src/status.ts";
 import { plainPalette } from "./support/fakes.ts";
 
@@ -60,48 +60,38 @@ test("the model subtitle joins effort and provider", () => {
   assert.equal(subtitle, "effort:medium · anthropic");
 });
 
-const reading = (percent: number) => {
-  const gauge = gaugeOf(knownUsage(percent, 100));
-  if (gauge.kind !== "reading") {
-    throw new Error(`expected a reading for ${percent}`);
-  }
-  return gauge;
+const tonePalette: Palette = {
+  tone: (tone, text) => {
+    return `<${tone}>${text}</${tone}>`;
+  },
+  emphasis: (text) => {
+    return text;
+  },
 };
 
-test("a gauge has no reading for unknown usage", () => {
-  assert.deepEqual(gaugeOf(unknownUsage), { kind: "unknown" });
+test("an unknown gauge prints empty cells and dashes", () => {
+  assert.equal(renderGauge(unknownUsage, plainPalette), "░░░░░░░░░░ --");
+});
+
+test("a gauge prints filled cells, empty cells and the percent", () => {
+  assert.equal(renderGauge(knownUsage(21.375, 100), plainPalette), "██░░░░░░░░ 21%");
 });
 
 test("a gauge fills ten cells at full usage", () => {
-  assert.equal(reading(100).filled, 10);
+  assert.equal(renderGauge(knownUsage(100, 100), plainPalette), "██████████ 100%");
 });
 
 test("a gauge rounds its fill to the nearest cell", () => {
-  assert.deepEqual(reading(21.375), {
-    kind: "reading",
-    percent: 21.375,
-    filled: 2,
-    tone: "safe",
-  });
-  assert.deepEqual(reading(4), { kind: "reading", percent: 4, filled: 0, tone: "safe" });
+  assert.equal(renderGauge(knownUsage(4, 100), plainPalette), "░░░░░░░░░░ 4%");
 });
 
 test("a gauge changes tone at sixty and eighty-five percent", () => {
-  assert.equal(reading(59.9).tone, "safe");
-  assert.equal(reading(60).tone, "caution");
-  assert.equal(reading(84.9).tone, "caution");
-  assert.equal(reading(85).tone, "danger");
+  assert.match(renderGauge(knownUsage(59.9, 100), tonePalette), /<safe>/);
+  assert.match(renderGauge(knownUsage(60, 100), tonePalette), /<caution>/);
+  assert.match(renderGauge(knownUsage(84.9, 100), tonePalette), /<caution>/);
+  assert.match(renderGauge(knownUsage(85, 100), tonePalette), /<danger>/);
 });
 
 test("a gauge caps its fill above full usage", () => {
-  assert.equal(reading(120).filled, 10);
-  assert.equal(reading(120).percent, 120);
-});
-
-test("an unknown gauge prints empty cells and dashes", () => {
-  assert.equal(renderGauge(gaugeOf(unknownUsage), plainPalette), "░░░░░░░░░░ --");
-});
-
-test("a reading prints filled cells, empty cells and the percent", () => {
-  assert.equal(renderGauge(gaugeOf(knownUsage(21.375, 100)), plainPalette), "██░░░░░░░░ 21%");
+  assert.equal(renderGauge(knownUsage(120, 100), plainPalette), "██████████ 120%");
 });

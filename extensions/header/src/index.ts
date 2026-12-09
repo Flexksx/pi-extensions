@@ -2,7 +2,7 @@ import type { ExtensionAPI, ExtensionContext, Theme } from "@earendil-works/pi-c
 import { VERSION } from "@earendil-works/pi-coding-agent";
 
 import { renderCard } from "./card.ts";
-import { dormantHeader, type HeaderEvent, type HeaderState, reduceHeader } from "./header-state.ts";
+import { type HeaderEvent, headerOf, type LiveHeader, reduceHeader } from "./header-state.ts";
 import { type Palette, paletteOf } from "./palette.ts";
 import { type Operator, readOperator, readSessionStatus } from "./session.ts";
 import { renderStrip } from "./strip.ts";
@@ -12,23 +12,20 @@ const STRIP_MAX_ROWS = 4;
 const STRIP_MIN_HEIGHT = 14;
 
 export default (pi: ExtensionAPI) => {
-  let state: HeaderState = dormantHeader;
+  let header: LiveHeader | undefined;
   let operator: Operator | undefined;
   let context: ExtensionContext | undefined;
   let redraw: (() => void) | undefined;
   let closeStrip: (() => void) | undefined;
   let ticker: ReturnType<typeof setInterval> | undefined;
+  let frame = 0;
 
-  const dispatch = (event: HeaderEvent) => {
-    state = reduceHeader(state, event);
-    redraw?.();
-  };
-
-  const dispatchIfLive = (event: HeaderEvent): boolean => {
-    if (state.kind !== "live") {
+  const dispatch = (event: HeaderEvent): boolean => {
+    if (!header) {
       return false;
     }
-    dispatch(event);
+    header = reduceHeader(header, event);
+    redraw?.();
     return true;
   };
 
@@ -44,8 +41,10 @@ export default (pi: ExtensionAPI) => {
     if (ticker) {
       return;
     }
+    frame = 0;
     ticker = setInterval(() => {
-      return dispatch({ kind: "work-ticked" });
+      frame += 1;
+      redraw?.();
     }, FRAME_INTERVAL_MS);
   };
 
@@ -55,7 +54,7 @@ export default (pi: ExtensionAPI) => {
     }
     context = next;
     const status = readSessionStatus(next, operator, new Date());
-    dispatchIfLive({ kind: "status-changed", status });
+    dispatch({ kind: "status-changed", status });
   };
 
   const paletteIn = (theme: Theme): Palette => {
@@ -63,7 +62,7 @@ export default (pi: ExtensionAPI) => {
   };
 
   const renderHeader = (palette: Palette, width: number): string[] => {
-    return state.kind === "live" ? renderCard(state, palette, VERSION, width) : [];
+    return header ? renderCard(header, palette, VERSION, width) : [];
   };
 
   const showCard = (next: ExtensionContext) => {
@@ -96,9 +95,7 @@ export default (pi: ExtensionAPI) => {
             redraw = undefined;
           },
           render: (width: number) => {
-            return state.kind === "live"
-              ? renderStrip(state, paletteIn(theme), VERSION, width)
-              : [];
+            return header ? renderStrip(header, paletteIn(theme), VERSION, width, frame) : [];
           },
         };
       },
@@ -130,43 +127,41 @@ export default (pi: ExtensionAPI) => {
     }
     context = next;
     operator = readOperator();
-    dispatch({
-      kind: "session-started",
-      status: readSessionStatus(next, operator, new Date()),
-    });
+    header = headerOf(readSessionStatus(next, operator, new Date()));
+    frame = 0;
     showCard(next);
     showStrip(next);
   });
 
   pi.on("agent_start", async () => {
-    if (dispatchIfLive({ kind: "work-started" })) {
+    if (dispatch({ kind: "work-started" })) {
       startTicker();
     }
   });
 
   pi.on("agent_settled", async (_event, next) => {
     stopTicker();
-    dispatchIfLive({ kind: "work-settled" });
+    dispatch({ kind: "work-settled" });
     refresh(next);
   });
 
   pi.on("agent_end", async (_event, next) => {
-    return refresh(next);
+    refresh(next);
   });
   pi.on("turn_end", async (_event, next) => {
-    return refresh(next);
+    refresh(next);
   });
   pi.on("message_end", async (_event, next) => {
-    return refresh(next);
+    refresh(next);
   });
   pi.on("session_compact", async (_event, next) => {
-    return refresh(next);
+    refresh(next);
   });
   pi.on("model_select", async (_event, next) => {
-    return refresh(next);
+    refresh(next);
   });
   pi.on("thinking_level_select", async (_event, next) => {
-    return refresh(next);
+    refresh(next);
   });
 
   pi.on("session_shutdown", async () => {
@@ -174,10 +169,9 @@ export default (pi: ExtensionAPI) => {
     closeStrip?.();
     closeStrip = undefined;
     redraw = undefined;
-    if (state.kind !== "closed") {
-      dispatch({ kind: "session-ended" });
-    }
+    header = undefined;
     context = undefined;
     operator = undefined;
+    frame = 0;
   });
 };

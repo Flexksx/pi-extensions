@@ -16,11 +16,7 @@ const FIXTURE_WIDTHS = [100, 80, 60, 40, 20];
 const MAX_PROBED_WIDTH = 140;
 
 const liveHeader = (status: SessionStatus): LiveHeader => {
-  return {
-    kind: "live",
-    status,
-    activity: { kind: "idle" },
-  };
+  return { status, activity: "idle" };
 };
 
 const fixtureSections = (): Map<string, string[]> => {
@@ -65,7 +61,7 @@ for (const width of FIXTURE_WIDTHS) {
   });
 
   test(`strip matches the captured layout at ${width} columns`, () => {
-    const rendered = renderStrip(liveHeader(parityStatus), plainPalette, FIXTURE_VERSION, width);
+    const rendered = renderStrip(liveHeader(parityStatus), plainPalette, FIXTURE_VERSION, width, 0);
     assert.deepEqual(rendered, sections.get(`strip ${width}`));
   });
 }
@@ -81,25 +77,33 @@ test("card shows the version in its title", () => {
 
 test("every rendered line fills the terminal width", () => {
   for (const status of [parityStatus, crowdedStatus, unknownUsageStatus]) {
-    const header: LiveHeader = {
-      kind: "live",
-      status,
-      activity: { kind: "working", tick: 3 },
-    };
+    const header: LiveHeader = { status, activity: "working" };
     for (let width = MIN_TERMINAL_WIDTH; width <= MAX_PROBED_WIDTH; width += 1) {
       assertLinesFill(
         width,
         renderCard(header, plainPalette, FIXTURE_VERSION, width),
-        renderStrip(header, plainPalette, FIXTURE_VERSION, width),
+        renderStrip(header, plainPalette, FIXTURE_VERSION, width, 3),
       );
     }
   }
+});
+
+test("the strip animates while the agent works", () => {
+  const working: LiveHeader = { status: parityStatus, activity: "working" };
+  const first = renderStrip(working, plainPalette, FIXTURE_VERSION, 100, 0);
+  const second = renderStrip(working, plainPalette, FIXTURE_VERSION, 100, 1);
+  assert.notDeepEqual(first, second);
+});
+
+test("the strip is still while the agent is idle", () => {
+  const idle = renderStrip(liveHeader(parityStatus), plainPalette, FIXTURE_VERSION, 100, 7);
+  assert.match(idle[1] ?? "", /◆/);
 });
 
 test("both renderers show nothing on a terminal below the minimum width", () => {
   const header = liveHeader(parityStatus);
   for (let width = 1; width < MIN_TERMINAL_WIDTH; width += 1) {
     assert.deepEqual(renderCard(header, plainPalette, FIXTURE_VERSION, width), []);
-    assert.deepEqual(renderStrip(header, plainPalette, FIXTURE_VERSION, width), []);
+    assert.deepEqual(renderStrip(header, plainPalette, FIXTURE_VERSION, width, 3), []);
   }
 });
