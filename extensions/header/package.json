@@ -1,5 +1,5 @@
 {
-  "name": "pi-header",
+  "name": "@flexksx/pi-header",
   "version": "0.1.0",
   "description": "A session header extension for Pi.",
   "keywords": [

@@ -2,9 +2,9 @@
 
 ## Project map
 
-- `extensions/header` publishes `pi-header`, which renders the Pi session header.
-- `extensions/skills-inline` publishes `pi-skills-inline`, which selects and invokes installed skills.
-- `extensions/subagents` publishes `pi-subagents`, which runs child Pi sessions and owns its UI, tools and lifecycle.
+- `extensions/header` publishes `@flexksx/pi-header`, which renders the Pi session header.
+- `extensions/skills-inline` publishes `@flexksx/pi-skills-inline`, which selects and invokes installed skills.
+- `extensions/subagents` publishes `@flexksx/pi-subagents`, which runs child Pi sessions and owns its UI, tools and lifecycle.
 - The root is a private pnpm workspace coordinator. It never publishes a Pi extension.
 
 ## Commands

@@ -2,9 +2,9 @@
 
 This workspace publishes three independent Pi extensions:
 
-- `pi-header` renders a session header with model, context, cost, and working-directory details.
-- `pi-skills-inline` lets a user select and invoke skills with `$` and expands matching `$skill-name` or `/skill-name` references.
-- `pi-subagents` adds focused child Pi sessions through the `subagent` and `reply_to_subagent` tools.
+- `@flexksx/pi-header` renders a session header with model, context, cost, and working-directory details.
+- `@flexksx/pi-skills-inline` lets a user select and invoke skills with `$` and expands matching `$skill-name` or `/skill-name` references.
+- `@flexksx/pi-subagents` adds focused child Pi sessions through the `subagent` and `reply_to_subagent` tools.
 
 See `extensions/subagents/README.md` for subagent usage and architecture.
 
@@ -13,7 +13,7 @@ See `extensions/subagents/README.md` for subagent usage and architecture.
 Install one published extension:
 
 ```sh
-pi install npm:pi-header
+pi install npm:@flexksx/pi-header
 ```
 
 Install a local package while developing:
