@@ -1,0 +1,21 @@
+set working-directory := "../.."
+
+[private]
+default:
+    just --justfile {{source_file()}} all
+
+all: header skills-inline subagents
+	nix flake check
+
+# Run `verify` for `header`.
+header:
+	cd extensions/header && just verify
+
+# Run `verify` for `skills-inline`.
+skills-inline:
+	cd extensions/skills-inline && just verify
+
+# Run `verify` for `subagents`.
+subagents:
+	cd extensions/subagents && just verify
+

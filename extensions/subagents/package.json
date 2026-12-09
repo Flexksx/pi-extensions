@@ -1,0 +1,38 @@
+{
+  "name": "pi-subagents",
+  "version": "0.1.0",
+  "description": "Focused child Pi sessions.",
+  "keywords": [
+    "pi",
+    "pi-extension",
+    "pi-package"
+  ],
+  "license": "MIT",
+  "files": [
+    "**/*.ts",
+    "agents/**/*.md",
+    "CHANGELOG.md",
+    "README.md",
+    "!tests/**"
+  ],
+  "type": "module",
+  "scripts": {
+    "format": "oxfmt --write .",
+    "check": "tsc --noEmit -p tsconfig.json",
+    "dependencies": "depcruise --config .dependency-cruiser.cjs index.ts",
+    "lint": "pnpm run check && pnpm run dependencies && oxlint --deny-warnings .",
+    "test": "find tests -name '*.test.ts' -print0 | xargs -r -0 node --experimental-transform-types --test",
+    "pack": "manifest=$(mktemp); trap 'rm -f \"$manifest\"' EXIT; pnpm pack --dry-run --json | tee \"$manifest\"; node --input-type=module -e 'import { readFileSync } from \"node:fs\"; const { files } = JSON.parse(readFileSync(process.argv[1], \"utf8\")); const tests = files.filter(({ path }) => path.includes(\"/tests/\")); if (tests.length > 0) { console.error(`Test files must not be published: ${tests.join(\", \")}`); process.exit(1); }' \"$manifest\"",
+    "verify": "pnpm run format && pnpm run lint && pnpm run test && pnpm run pack",
+    "release": "pnpm publish --access public"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "^1.7.0",
+    "typebox": "^1.3.27"
+  },
+  "pi": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

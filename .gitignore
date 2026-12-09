@@ -1,0 +1,8 @@
+# Nix / direnv
+.direnv/
+result
+result-*
+
+# Node.js
+node_modules/
+*.tgz

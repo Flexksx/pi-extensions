@@ -1,0 +1,20 @@
+set working-directory := "../.."
+
+[private]
+default:
+    just --justfile {{source_file()}} all
+
+all: header skills-inline subagents
+
+# Run `pack` for `header`.
+header:
+	cd extensions/header && just pack
+
+# Run `pack` for `skills-inline`.
+skills-inline:
+	cd extensions/skills-inline && just pack
+
+# Run `pack` for `subagents`.
+subagents:
+	cd extensions/subagents && just pack
+

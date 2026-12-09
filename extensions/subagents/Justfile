@@ -1,0 +1,23 @@
+default:
+    @just --list
+
+format:
+    pnpm run format
+
+check:
+    pnpm run check
+
+lint:
+    pnpm run lint
+
+test:
+    pnpm run test
+
+pack:
+    pnpm run pack
+
+publish:
+    pnpm run release
+
+verify:
+    pnpm run verify
