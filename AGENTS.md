@@ -27,6 +27,12 @@ Omit `[package]` to run the action for every package. The root generates native 
 Each extension owns its own `Justfile`, `tsconfig.json`, package manifest and tests.
 Source lives in `extensions/<name>/src`, and tests live in `extensions/<name>/tests`. Test observable behavior and keep Pi APIs at the boundary.
 
+## Style
+
+Use arrow functions. Every arrow carries a block body with explicit braces and a `return` statement.
+The root `oxlint` config enforces this through `eslint/arrow-body-style`.
+Switching on a discriminated union beats a ternary chain. A lookup table beats a chain of numeric thresholds.
+
 ## Tooling
 
 The root `.oxlintrc.json` and `.oxfmtrc.json` apply to every package, so a package is only linted correctly when its `tsconfig.json` includes the files it ships.
@@ -34,6 +40,7 @@ The root `.oxlintrc.json` and `.oxfmtrc.json` apply to every package, so a packa
 It also caps function complexity at 18, block nesting at 3 and parameters at 5; Pi callbacks need 5 parameters, so a wider signature belongs in an options object.
 The complexity cap is a ratchet set to the current worst function in `extensions/header/src/index.ts`, not a target.
 `.oxfmtrc.json` sorts imports and `package.json` keys.
+`node:test` declarations return promises, so the root config turns off `typescript/no-floating-promises` under `tests/`.
 
 `pnpm-workspace.yaml` injects a JavaScript TypeScript 5 into `dependency-cruiser`, because the root `typescript` 7 is a native port without a JavaScript API, and `dependency-cruiser` needs that API to follow `.ts` imports.
 

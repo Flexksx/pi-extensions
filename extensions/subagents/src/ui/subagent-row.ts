@@ -23,11 +23,17 @@ export const subagentRows = (lookup: (id: string) => Run | undefined): SubagentR
           return new Text(theme.fg("dim", "starting…"), 0, 0);
         }
         return {
-          render: (width) => glimpseLines(run, theme, width),
+          render: (width) => {
+            return glimpseLines(run, theme, width);
+          },
           invalidate() {},
         };
       }
-      const text = result.content.map((c) => (c.type === "text" ? c.text : "")).join("\n");
+      const text = result.content
+        .map((c) => {
+          return c.type === "text" ? c.text : "";
+        })
+        .join("\n");
       const head = run ? theme.fg("dim", `${run.id} · ${statsLine(run)}`) : "";
       const lines = text.split("\n");
       const body =

@@ -12,15 +12,20 @@ const SKILL_PREFIX = "skill:";
 const TOKEN_PATTERN = /[$/]([a-z0-9][a-z0-9-]*)/gi;
 const MIN_TOKEN_LENGTH = 2;
 
-const availableSkills = (pi: ExtensionAPI): Skill[] =>
-  pi
+const availableSkills = (pi: ExtensionAPI): Skill[] => {
+  return pi
     .getCommands()
-    .filter((command) => command.source === "skill")
-    .map((command) => ({
-      name: command.name.slice(SKILL_PREFIX.length),
-      path: command.sourceInfo.path,
-      description: command.description,
-    }));
+    .filter((command) => {
+      return command.source === "skill";
+    })
+    .map((command) => {
+      return {
+        name: command.name.slice(SKILL_PREFIX.length),
+        path: command.sourceInfo.path,
+        description: command.description,
+      };
+    });
+};
 
 export default (pi: ExtensionAPI) => {
   pi.on("session_start", (_event, ctx) => {
@@ -85,7 +90,11 @@ export default (pi: ExtensionAPI) => {
           matched.set(result.skill.name, result.skill);
           break;
         case SkillMatchKind.AMBIGUOUS: {
-          const names = result.skills.map((candidate) => candidate.name).join(", ");
+          const names = result.skills
+            .map((candidate) => {
+              return candidate.name;
+            })
+            .join(", ");
           ambiguous.push(`${match[0]} matches ${names}`);
           break;
         }
@@ -112,9 +121,17 @@ export default (pi: ExtensionAPI) => {
     return {
       message: {
         customType: CUSTOM_TYPE,
-        content: `<user_invoked_skills>\n${loaded.map(({ skill, body }) => `<skill name="${skill.name}" location="${skill.path}">\n${body}\n</skill>`).join("\n\n")}\n</user_invoked_skills>`,
+        content: `<user_invoked_skills>\n${loaded
+          .map(({ skill, body }) => {
+            return `<skill name="${skill.name}" location="${skill.path}">\n${body}\n</skill>`;
+          })
+          .join("\n\n")}\n</user_invoked_skills>`,
         display: true,
-        details: { skills: loaded.map(({ skill }) => skill.name) },
+        details: {
+          skills: loaded.map(({ skill }) => {
+            return skill.name;
+          }),
+        },
       },
     };
   });

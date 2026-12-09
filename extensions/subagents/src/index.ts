@@ -14,9 +14,9 @@ import { createWidget } from "./ui/widget.ts";
 
 export default (pi: ExtensionAPI) => {
   const proxy = createToolProxy(new Set([TOOL_NAMES.spawn, TOOL_NAMES.reply]));
-  const manager: SubagentManager = new SubagentManager(pi, proxy, (run) =>
-    bridgeTools(run, manager),
-  );
+  const manager: SubagentManager = new SubagentManager(pi, proxy, (run) => {
+    return bridgeTools(run, manager);
+  });
   let widgetShown = false;
 
   const showWidget = (ctx: ExtensionContext) => {
@@ -26,7 +26,9 @@ export default (pi: ExtensionAPI) => {
     widgetShown = true;
     ctx.ui.setWidget(
       "subagents",
-      createWidget(() => manager.visible()),
+      createWidget(() => {
+        return manager.visible();
+      }),
     );
   };
 
@@ -35,7 +37,9 @@ export default (pi: ExtensionAPI) => {
     subagentTool({
       manager,
       proxy,
-      rows: subagentRows((id) => manager.get(id)),
+      rows: subagentRows((id) => {
+        return manager.get(id);
+      }),
       onSpawn: showWidget,
     }),
   );

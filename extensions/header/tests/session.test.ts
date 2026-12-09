@@ -19,8 +19,8 @@ interface ContextParts {
   readonly cwd?: string;
 }
 
-const contextOf = (parts: ContextParts = {}): ExtensionContext =>
-  ({
+const contextOf = (parts: ContextParts = {}): ExtensionContext => {
+  return {
     cwd: parts.cwd ?? "/work",
     model: parts.model,
     thinkingLevel: parts.thinkingLevel,
@@ -34,19 +34,27 @@ const contextOf = (parts: ContextParts = {}): ExtensionContext =>
         percent: null,
       };
     },
-    sessionManager: { getBranch: () => parts.branch ?? [] },
-  }) as unknown as ExtensionContext;
+    sessionManager: {
+      getBranch: () => {
+        return parts.branch ?? [];
+      },
+    },
+  } as unknown as ExtensionContext;
+};
 
 const operator = { name: "Flexksx", home: "/home/flexksx" };
 const now = new Date(2024, 0, 1, 14, 0, 0);
 
-const assistantEntry = (total: number) => ({
-  type: "message",
-  message: { role: "assistant", usage: { cost: { total } } },
-});
+const assistantEntry = (total: number) => {
+  return {
+    type: "message",
+    message: { role: "assistant", usage: { cost: { total } } },
+  };
+};
 
-const costOf = (branch: readonly unknown[]): number =>
-  sessionCost(branch as Parameters<typeof sessionCost>[0]);
+const costOf = (branch: readonly unknown[]): number => {
+  return sessionCost(branch as Parameters<typeof sessionCost>[0]);
+};
 
 test("the session cost sums assistant messages", () => {
   const branch = [

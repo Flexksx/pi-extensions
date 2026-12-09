@@ -1,11 +1,8 @@
 import {
   bottomRow,
-  type Frame,
+  frameForCard,
   type SingleFrame,
-  singleFrameOf,
   singleRow,
-  SPLIT_WIDTH,
-  splitFrameOf,
   splitRow,
   titleOf,
   topRow,
@@ -15,7 +12,6 @@ import {
 import { formatModelSubtitle, formatSpend, formatUsage, gaugeOf, renderGauge } from "./format.ts";
 import type { LiveHeader } from "./header-state.ts";
 import type { Palette } from "./palette.ts";
-import { percentOf } from "./status.ts";
 
 const CARD_TOP_MARGIN = 4;
 const ART_WIDTH = 19;
@@ -33,15 +29,14 @@ const PI_ART = [
   " ████        ████ ",
   " ████        ████ ",
   " ████        ████▄",
-].map((line) => line.padEnd(ART_WIDTH, " "));
+].map((line) => {
+  return line.padEnd(ART_WIDTH, " ");
+});
 
 interface CardRow {
   readonly left: string;
   readonly right: string;
 }
-
-const cardFrameOf = (width: number): Frame =>
-  width < SPLIT_WIDTH ? singleFrameOf(width) : splitFrameOf(width);
 
 const tipRow = (palette: Palette, tip: readonly [string, string]): string => {
   const [command, description] = tip;
@@ -53,10 +48,12 @@ const tipRow = (palette: Palette, tip: readonly [string, string]): string => {
 
 const cardRows = (header: LiveHeader, palette: Palette): CardRow[] => {
   const { status } = header;
-  const gauge = renderGauge(gaugeOf(percentOf(status.usage)), palette);
+  const gauge = renderGauge(gaugeOf(status.usage), palette);
   const usageText = palette.tone("dim", formatUsage(status.usage));
   const greeting = palette.emphasis(`${status.greeting.period}, ${status.greeting.name}`);
-  const art = PI_ART.map((line) => palette.tone("accent", line));
+  const art = PI_ART.map((line) => {
+    return palette.tone("accent", line);
+  });
   return [
     { left: greeting, right: palette.tone("dim", "Context") },
     { left: "", right: `${gauge} ${usageText}` },
@@ -74,10 +71,16 @@ const cardRows = (header: LiveHeader, palette: Palette): CardRow[] => {
 };
 
 const stackedRows = (frame: SingleFrame, rows: readonly CardRow[], palette: Palette): string[] => {
-  const left = rows.map((row) => singleRow(frame, row.left, palette));
-  const right = trailingTrimmed(rows.map((row) => row.right)).map((text) =>
-    singleRow(frame, text, palette),
-  );
+  const left = rows.map((row) => {
+    return singleRow(frame, row.left, palette);
+  });
+  const right = trailingTrimmed(
+    rows.map((row) => {
+      return row.right;
+    }),
+  ).map((text) => {
+    return singleRow(frame, text, palette);
+  });
   return [...left, singleRow(frame, "", palette), ...right];
 };
 
@@ -85,7 +88,9 @@ const bodyRows = (frame: VisibleFrame, rows: readonly CardRow[], palette: Palett
   if (frame.kind === "single") {
     return stackedRows(frame, rows, palette);
   }
-  return rows.map((row) => splitRow(frame, row.left, row.right, palette));
+  return rows.map((row) => {
+    return splitRow(frame, row.left, row.right, palette);
+  });
 };
 
 export const renderCard = (
@@ -94,11 +99,13 @@ export const renderCard = (
   version: string,
   width: number,
 ): string[] => {
-  const frame = cardFrameOf(width);
+  const frame = frameForCard(width);
   if (frame.kind === "hidden") {
     return [];
   }
-  const margin = Array.from({ length: CARD_TOP_MARGIN }, () => "");
+  const margin = Array.from({ length: CARD_TOP_MARGIN }, () => {
+    return "";
+  });
   const rows = cardRows(header, palette);
   return [
     ...margin,

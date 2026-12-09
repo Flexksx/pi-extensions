@@ -21,11 +21,15 @@ export type SkillMatch =
   | { kind: SkillMatchKind.UNMATCHED };
 
 export const matchSkill = (token: string, skills: Skill[]): SkillMatch => {
-  const exact = skills.find((skill) => skill.name === token);
+  const exact = skills.find((skill) => {
+    return skill.name === token;
+  });
   if (exact) {
     return { kind: SkillMatchKind.MATCHED, skill: exact };
   }
-  const [first, second, ...rest] = skills.filter((skill) => skill.name.startsWith(token));
+  const [first, second, ...rest] = skills.filter((skill) => {
+    return skill.name.startsWith(token);
+  });
   if (!first) {
     return { kind: SkillMatchKind.UNMATCHED };
   }

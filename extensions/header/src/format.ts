@@ -1,5 +1,5 @@
 import type { Palette, Tone } from "./palette.ts";
-import type { Effort, ModelStatus, Usage } from "./status.ts";
+import { type Effort, type ModelStatus, percentOf, type Usage } from "./status.ts";
 
 export const UNKNOWN_TOKENS_GLYPH = "…";
 export const UNKNOWN_VALUE_GLYPH = "—";
@@ -16,30 +16,66 @@ const EMPTY_CELL = "░";
 const UNKNOWN_GAUGE_LABEL = "--";
 const MODEL_SUBTITLE_SEPARATOR = " · ";
 
-export const formatTokens = (count: number): string => {
-  if (count < TOKENS_PER_KILO) {
-    return `${count}`;
-  }
-  const kilo = count / TOKENS_PER_KILO;
-  if (kilo >= COMPACT_KILO_TOKENS) {
-    return `${Math.round(kilo)}k`;
-  }
-  return `${Number(kilo.toFixed(1))}k`;
+interface TokenTier {
+  readonly below: number;
+  readonly render: (count: number) => string;
+}
+
+const TOKEN_TIERS: readonly TokenTier[] = [
+  {
+    below: TOKENS_PER_KILO,
+    render: (count) => {
+      return `${count}`;
+    },
+  },
+  {
+    below: COMPACT_KILO_TOKENS * TOKENS_PER_KILO,
+    render: (count) => {
+      return `${Number((count / TOKENS_PER_KILO).toFixed(1))}k`;
+    },
+  },
+];
+
+const LAST_TOKEN_TIER: TokenTier = {
+  below: Number.POSITIVE_INFINITY,
+  render: (count) => {
+    return `${Math.round(count / TOKENS_PER_KILO)}k`;
+  },
 };
 
-export const formatUsage = (usage: Usage): string =>
-  usage.kind === "unknown"
-    ? UNKNOWN_TOKENS_GLYPH
-    : `${formatTokens(usage.tokens)}/${formatTokens(usage.window)}`;
+export const formatTokens = (count: number): string => {
+  const tier =
+    TOKEN_TIERS.find((candidate) => {
+      return count < candidate.below;
+    }) ?? LAST_TOKEN_TIER;
+  return tier.render(count);
+};
 
-export const formatSpend = (spend: { readonly usd: number }): string =>
-  `$${spend.usd.toFixed(COST_DECIMALS)}`;
+export const formatUsage = (usage: Usage): string => {
+  switch (usage.kind) {
+    case "unknown":
+      return UNKNOWN_TOKENS_GLYPH;
+    case "known":
+      return `${formatTokens(usage.tokens)}/${formatTokens(usage.window)}`;
+  }
+};
 
-export const formatEffort = (effort: Effort): string =>
-  effort.kind === "available" ? `effort:${effort.level}` : `effort:${UNKNOWN_VALUE_GLYPH}`;
+export const formatSpend = (spend: { readonly usd: number }): string => {
+  return `$${spend.usd.toFixed(COST_DECIMALS)}`;
+};
 
-export const formatModelSubtitle = (model: ModelStatus): string =>
-  `${formatEffort(model.effort)}${MODEL_SUBTITLE_SEPARATOR}${model.provider}`;
+export const formatEffort = (effort: Effort): string => {
+  switch (effort.kind) {
+    case "available":
+      return `effort:${effort.level}`;
+    case "unavailable":
+      return `effort:${UNKNOWN_VALUE_GLYPH}`;
+  }
+};
+
+export const formatModelSubtitle = (model: ModelStatus): string => {
+  return `${formatEffort(model.effort)}${MODEL_SUBTITLE_SEPARATOR}${model.provider}`;
+};
 
 export type Gauge =
   | { readonly kind: "unknown" }
@@ -50,32 +86,31 @@ export type Gauge =
       readonly tone: Tone;
     };
 
-export class InvalidPercent extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "InvalidPercent";
-  }
+interface ToneThreshold {
+  readonly minPercent: number;
+  readonly tone: Tone;
 }
 
+const TONE_THRESHOLDS: readonly ToneThreshold[] = [
+  { minPercent: DANGER_PERCENT, tone: "danger" },
+  { minPercent: CAUTION_PERCENT, tone: "caution" },
+];
+
 const toneOf = (percent: number): Tone => {
-  if (percent >= DANGER_PERCENT) {
-    return "danger";
-  }
-  if (percent >= CAUTION_PERCENT) {
-    return "caution";
-  }
-  return "safe";
+  const threshold = TONE_THRESHOLDS.find((candidate) => {
+    return percent >= candidate.minPercent;
+  });
+  return threshold?.tone ?? "safe";
 };
 
-const filledCellsOf = (percent: number): number =>
-  Math.min(GAUGE_CELLS, Math.round((percent / FULL_PERCENT) * GAUGE_CELLS));
+const filledCellsOf = (percent: number): number => {
+  return Math.min(GAUGE_CELLS, Math.round((percent / FULL_PERCENT) * GAUGE_CELLS));
+};
 
-export const gaugeOf = (percent: number | null): Gauge => {
+export const gaugeOf = (usage: Usage): Gauge => {
+  const percent = percentOf(usage);
   if (percent === null) {
     return { kind: "unknown" };
-  }
-  if (!Number.isFinite(percent) || percent < 0) {
-    throw new InvalidPercent(`percent must be a non-negative number, got ${percent}`);
   }
   return {
     kind: "reading",
@@ -86,12 +121,16 @@ export const gaugeOf = (percent: number | null): Gauge => {
 };
 
 export const renderGauge = (gauge: Gauge, palette: Palette): string => {
-  if (gauge.kind === "unknown") {
-    const empty = palette.tone("dim", EMPTY_CELL.repeat(GAUGE_CELLS));
-    return `${empty} ${palette.tone("dim", UNKNOWN_GAUGE_LABEL)}`;
+  switch (gauge.kind) {
+    case "unknown": {
+      const empty = palette.tone("dim", EMPTY_CELL.repeat(GAUGE_CELLS));
+      return `${empty} ${palette.tone("dim", UNKNOWN_GAUGE_LABEL)}`;
+    }
+    case "reading": {
+      const filled = palette.tone(gauge.tone, FILLED_CELL.repeat(gauge.filled));
+      const empty = palette.tone("dim", EMPTY_CELL.repeat(GAUGE_CELLS - gauge.filled));
+      const label = palette.tone(gauge.tone, `${Math.round(gauge.percent)}%`);
+      return `${filled}${empty} ${label}`;
+    }
   }
-  const filled = palette.tone(gauge.tone, FILLED_CELL.repeat(gauge.filled));
-  const empty = palette.tone("dim", EMPTY_CELL.repeat(GAUGE_CELLS - gauge.filled));
-  const label = palette.tone(gauge.tone, `${Math.round(gauge.percent)}%`);
-  return `${filled}${empty} ${label}`;
 };

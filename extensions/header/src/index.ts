@@ -44,7 +44,9 @@ export default (pi: ExtensionAPI) => {
     if (ticker) {
       return;
     }
-    ticker = setInterval(() => dispatch({ kind: "work-ticked" }), FRAME_INTERVAL_MS);
+    ticker = setInterval(() => {
+      return dispatch({ kind: "work-ticked" });
+    }, FRAME_INTERVAL_MS);
   };
 
   const refresh = (next: ExtensionContext) => {
@@ -56,43 +58,65 @@ export default (pi: ExtensionAPI) => {
     dispatchIfLive({ kind: "status-changed", status });
   };
 
-  const paletteIn = (theme: Theme): Palette => paletteOf(context?.ui.theme ?? theme);
+  const paletteIn = (theme: Theme): Palette => {
+    return paletteOf(context?.ui.theme ?? theme);
+  };
 
-  const renderHeader = (palette: Palette, width: number): string[] =>
-    state.kind === "live" ? renderCard(state, palette, VERSION, width) : [];
+  const renderHeader = (palette: Palette, width: number): string[] => {
+    return state.kind === "live" ? renderCard(state, palette, VERSION, width) : [];
+  };
 
   const showCard = (next: ExtensionContext) => {
-    next.ui.setHeader((_tui, theme) => ({
-      invalidate: () => undefined,
-      render: (width: number) => renderHeader(paletteIn(theme), width),
-    }));
+    next.ui.setHeader((_tui, theme) => {
+      return {
+        invalidate: () => {
+          return undefined;
+        },
+        render: (width: number) => {
+          return renderHeader(paletteIn(theme), width);
+        },
+      };
+    });
   };
 
   const showStrip = (next: ExtensionContext) => {
     const opened = next.ui.custom(
       (tui, theme, _keybindings, done) => {
-        redraw = () => tui.requestRender();
-        closeStrip = () => done(undefined);
+        redraw = () => {
+          return tui.requestRender();
+        };
+        closeStrip = () => {
+          return done(undefined);
+        };
         return {
-          invalidate: () => undefined,
+          invalidate: () => {
+            return undefined;
+          },
           dispose() {
             redraw = undefined;
           },
-          render: (width: number) =>
-            state.kind === "live" ? renderStrip(state, paletteIn(theme), VERSION, width) : [],
+          render: (width: number) => {
+            return state.kind === "live"
+              ? renderStrip(state, paletteIn(theme), VERSION, width)
+              : [];
+          },
         };
       },
       {
         overlay: true,
-        overlayOptions: () => ({
-          anchor: "top-left",
-          width: "100%",
-          row: 0,
-          margin: 0,
-          maxHeight: STRIP_MAX_ROWS,
-          nonCapturing: true,
-          visible: (_width: number, height: number) => height >= STRIP_MIN_HEIGHT,
-        }),
+        overlayOptions: () => {
+          return {
+            anchor: "top-left",
+            width: "100%",
+            row: 0,
+            margin: 0,
+            maxHeight: STRIP_MAX_ROWS,
+            nonCapturing: true,
+            visible: (_width: number, height: number) => {
+              return height >= STRIP_MIN_HEIGHT;
+            },
+          };
+        },
       },
     );
     void opened.catch((error: unknown) => {
@@ -126,12 +150,24 @@ export default (pi: ExtensionAPI) => {
     refresh(next);
   });
 
-  pi.on("agent_end", async (_event, next) => refresh(next));
-  pi.on("turn_end", async (_event, next) => refresh(next));
-  pi.on("message_end", async (_event, next) => refresh(next));
-  pi.on("session_compact", async (_event, next) => refresh(next));
-  pi.on("model_select", async (_event, next) => refresh(next));
-  pi.on("thinking_level_select", async (_event, next) => refresh(next));
+  pi.on("agent_end", async (_event, next) => {
+    return refresh(next);
+  });
+  pi.on("turn_end", async (_event, next) => {
+    return refresh(next);
+  });
+  pi.on("message_end", async (_event, next) => {
+    return refresh(next);
+  });
+  pi.on("session_compact", async (_event, next) => {
+    return refresh(next);
+  });
+  pi.on("model_select", async (_event, next) => {
+    return refresh(next);
+  });
+  pi.on("thinking_level_select", async (_event, next) => {
+    return refresh(next);
+  });
 
   pi.on("session_shutdown", async () => {
     stopTicker();

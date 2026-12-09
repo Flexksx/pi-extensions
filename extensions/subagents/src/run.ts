@@ -60,7 +60,9 @@ export class Run {
 
   onChange(listener: () => void): () => void {
     this.listeners.add(listener);
-    return () => this.listeners.delete(listener);
+    return () => {
+      return this.listeners.delete(listener);
+    };
   }
 
   changed(): void {
@@ -107,8 +109,12 @@ export class Run {
         this.streamedText += event.assistantMessageEvent.delta;
         const line = this.streamedText
           .split("\n")
-          .map((l) => l.trim())
-          .findLast((l) => /\w/.test(l) && !l.startsWith("```"));
+          .map((l) => {
+            return l.trim();
+          })
+          .findLast((l) => {
+            return /\w/.test(l) && !l.startsWith("```");
+          });
         if (line) {
           this.lastText = line;
         }
@@ -188,8 +194,12 @@ const summarizeArgs = (args: unknown): string => {
   }
   const record = args as Record<string, unknown>;
   const parts = ["command", "pattern", "query", "path", "url"]
-    .map((key) => record[key])
-    .filter((v): v is string => typeof v === "string" && v.trim() !== "");
+    .map((key) => {
+      return record[key];
+    })
+    .filter((v): v is string => {
+      return typeof v === "string" && v.trim() !== "";
+    });
   const text = parts.length > 0 ? parts.join(" ") : JSON.stringify(args);
   return text.replace(/\s+/g, " ").slice(0, 80);
 };

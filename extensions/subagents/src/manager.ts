@@ -23,15 +23,14 @@ const DID: Record<Interaction["kind"], string> = {
 type Host = Pick<ExtensionAPI, "sendMessage" | "getThinkingLevel">;
 type SendOptions = Parameters<ExtensionAPI["sendMessage"]>[1];
 
-const describeRun = (run: Run): string => `Subagent ${run.id} (${run.agent.name})`;
+const describeRun = (run: Run): string => {
+  return `Subagent ${run.id} (${run.agent.name})`;
+};
 
 const summarizeInteractions = (run: Run): string => {
-  const lines = run
-    .unreported()
-    .map(
-      (i) =>
-        `- ${i.by === "user" ? "The user" : "The main agent"} ${DID[i.kind]}: "${clip(i.text)}"`,
-    );
+  const lines = run.unreported().map((i) => {
+    return `- ${i.by === "user" ? "The user" : "The main agent"} ${DID[i.kind]}: "${clip(i.text)}"`;
+  });
   run.markReported();
   return [
     `Interactions with ${run.id}:`,
@@ -61,7 +60,9 @@ export class SubagentManager {
   }
 
   visible(): Run[] {
-    return this.list().filter((r) => r.active || Date.now() - (r.endedAt ?? 0) < SHOW_ENDED_MS);
+    return this.list().filter((r) => {
+      return r.active || Date.now() - (r.endedAt ?? 0) < SHOW_ENDED_MS;
+    });
   }
 
   async spawn(
@@ -133,7 +134,9 @@ export class SubagentManager {
       reject = rej;
     });
     const ask: PendingAsk = { question, resolve };
-    const onAbort = () => reject(new Error("Aborted while waiting for the parent"));
+    const onAbort = () => {
+      return reject(new Error("Aborted while waiting for the parent"));
+    };
     signal?.addEventListener("abort", onAbort, { once: true });
     run.pendingAsk = ask;
     run.status = "waiting";
@@ -181,7 +184,11 @@ export class SubagentManager {
   }
 
   reportInteractions(run: Run): void {
-    if (!run.unreported().some((i) => i.by === "user")) {
+    if (
+      !run.unreported().some((i) => {
+        return i.by === "user";
+      })
+    ) {
       return;
     }
     const brief = summarizeInteractions(run);
@@ -225,7 +232,9 @@ export class SubagentManager {
     run.changed();
     try {
       await session.prompt(text);
-      const last = session.messages.findLast((m) => m.role === "assistant");
+      const last = session.messages.findLast((m) => {
+        return m.role === "assistant";
+      });
       if (last?.stopReason === "aborted") {
         run.status = "aborted";
       } else if (last?.stopReason === "error") {

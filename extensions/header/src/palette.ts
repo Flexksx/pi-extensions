@@ -18,7 +18,13 @@ const THEME_COLOUR: Record<Tone, ThemeColor> = {
   danger: "error",
 };
 
-export const paletteOf = (theme: Pick<Theme, "fg" | "style">): Palette => ({
-  tone: (tone, text) => theme.fg(THEME_COLOUR[tone], text),
-  emphasis: (text) => theme.style(text, { fg: "text", bold: true }),
-});
+export const paletteOf = (theme: Pick<Theme, "fg" | "style">): Palette => {
+  return {
+    tone: (tone, text) => {
+      return theme.fg(THEME_COLOUR[tone], text);
+    },
+    emphasis: (text) => {
+      return theme.style(text, { fg: "text", bold: true });
+    },
+  };
+};

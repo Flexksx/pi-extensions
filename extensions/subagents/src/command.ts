@@ -27,9 +27,9 @@ export const registerSubagentsCommand = (pi: ExtensionAPI, manager: SubagentMana
       if (list.length === 0) {
         return ctx.ui.notify("No subagents in this session", "info");
       }
-      const labels = list.map(
-        (r) => `${r.id} · ${r.status} · ${r.task.replace(/\s+/g, " ").slice(0, 60)}`,
-      );
+      const labels = list.map((r) => {
+        return `${r.id} · ${r.status} · ${r.task.replace(/\s+/g, " ").slice(0, 60)}`;
+      });
       const pick = await ctx.ui.select("Teleport into", labels);
       const run = pick === undefined ? undefined : list[labels.indexOf(pick)];
       if (run) {
@@ -44,20 +44,30 @@ const teleport = async (
   run: Run,
   ctx: ExtensionContext,
 ): Promise<void> => {
-  const report = (action: string) => (error: unknown) =>
-    ctx.ui.notify(`Could not ${action} ${run.id}: ${errorText(error)}`, "error");
+  const report = (action: string) => {
+    return (error: unknown) => {
+      ctx.ui.notify(`Could not ${action} ${run.id}: ${errorText(error)}`, "error");
+    };
+  };
   await ctx.ui.custom<void>(
-    (tui, theme, _keybindings, done) =>
-      new TeleportView(
+    (tui, theme, _keybindings, done) => {
+      return new TeleportView(
         tui,
         theme,
         run,
         {
-          submit: (text) => void manager.input(run, text).catch(report("send to")),
-          abort: () => void run.abort().catch(report("abort")),
+          submit: (text) => {
+            void manager.input(run, text).catch(report("send to"));
+          },
+          abort: () => {
+            void run.abort().catch(report("abort"));
+          },
         },
-        () => done(),
-      ),
+        () => {
+          done();
+        },
+      );
+    },
     { overlay: true, overlayOptions: { width: "90%", maxHeight: "90%" } },
   );
   manager.reportInteractions(run);

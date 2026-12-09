@@ -45,9 +45,17 @@ export class TeleportView implements Component, Focusable {
     if (run.session) {
       const transcript = new Transcript(tui, run.session, run.cwd);
       this.transcript = transcript;
-      this.unsubscribe.push(run.session.subscribe((event) => transcript.handle(event)));
+      this.unsubscribe.push(
+        run.session.subscribe((event) => {
+          return transcript.handle(event);
+        }),
+      );
     }
-    this.unsubscribe.push(run.onChange(() => tui.requestRender()));
+    this.unsubscribe.push(
+      run.onChange(() => {
+        return tui.requestRender();
+      }),
+    );
     this.timer = setInterval(() => {
       if (!run.active) {
         return;

@@ -24,7 +24,9 @@ export const registerMessageRenderers = (pi: ExtensionAPI): void => {
           ? content
           : `${lines.slice(0, 8).join("\n")}\n${theme.fg("dim", "… Ctrl+O to expand")}`;
       const who = `${id} (${agent})`;
-      const box = new Box(outputPad, 1, (t) => theme.bg("customMessageBg", t));
+      const box = new Box(outputPad, 1, (t) => {
+        return theme.bg("customMessageBg", t);
+      });
       box.addChild(new Text(`${theme.fg(color, theme.bold(`◆ ${who} ${verb}`))}\n${shown}`, 0, 0));
       return box;
     });

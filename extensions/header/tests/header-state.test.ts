@@ -10,8 +10,9 @@ import {
 } from "../src/header-state.ts";
 import { parityStatus } from "./support/fakes.ts";
 
-const live = (): HeaderState =>
-  reduceHeader(dormantHeader, { kind: "session-started", status: parityStatus });
+const live = (): HeaderState => {
+  return reduceHeader(dormantHeader, { kind: "session-started", status: parityStatus });
+};
 
 test("a started session becomes live and idle", () => {
   const state = live();
@@ -64,14 +65,15 @@ test("a session replaced by another session becomes live again and idle", () => 
 });
 
 test("work before the session starts is rejected", () => {
-  assert.throws(() => reduceHeader(dormantHeader, { kind: "work-started" }), HeaderNotLive);
+  assert.throws(() => {
+    reduceHeader(dormantHeader, { kind: "work-started" });
+  }, HeaderNotLive);
 });
 
 test("a status change before the session starts is rejected", () => {
-  assert.throws(
-    () => reduceHeader(dormantHeader, { kind: "status-changed", status: parityStatus }),
-    HeaderNotLive,
-  );
+  assert.throws(() => {
+    reduceHeader(dormantHeader, { kind: "status-changed", status: parityStatus });
+  }, HeaderNotLive);
 });
 
 test("ending a dormant session closes it", () => {
@@ -80,6 +82,10 @@ test("ending a dormant session closes it", () => {
 
 test("an event after the session ended is rejected", () => {
   const closed = reduceHeader(live(), { kind: "session-ended" });
-  assert.throws(() => reduceHeader(closed, { kind: "work-settled" }), HeaderClosed);
-  assert.throws(() => reduceHeader(closed, { kind: "session-ended" }), HeaderClosed);
+  assert.throws(() => {
+    reduceHeader(closed, { kind: "work-settled" });
+  }, HeaderClosed);
+  assert.throws(() => {
+    reduceHeader(closed, { kind: "session-ended" });
+  }, HeaderClosed);
 });

@@ -103,7 +103,9 @@ export const createChildSession = async (opts: ChildOptions): Promise<AgentSessi
       "Use message_parent for progress the parent must know now. Use ask_parent only when you cannot continue without an answer.",
       "The user can also message you directly. Your replies to the user stay with the user: the parent sees only your final report on its own task and what you send with message_parent. When the user asks you to tell, report, or send something to the parent, send the complete content with message_parent.",
     ].join("\n\n"),
-    appendSystemPromptOverride: () => [],
+    appendSystemPromptOverride: () => {
+      return [];
+    },
   });
   await loader.reload();
 
@@ -116,7 +118,12 @@ export const createChildSession = async (opts: ChildOptions): Promise<AgentSessi
     settingsManager,
     resourceLoader: loader,
     sessionManager: SessionManager.inMemory(cwd),
-    tools: [...opts.tools, ...opts.customTools.map((t) => t.name)],
+    tools: [
+      ...opts.tools,
+      ...opts.customTools.map((t) => {
+        return t.name;
+      }),
+    ],
     customTools: opts.customTools,
   });
   await session.bindExtensions({ mode: "print" });

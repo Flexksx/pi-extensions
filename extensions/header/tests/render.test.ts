@@ -15,11 +15,13 @@ const FIXTURE_VERSION = "1.7.0";
 const FIXTURE_WIDTHS = [100, 80, 60, 40, 20];
 const MAX_PROBED_WIDTH = 140;
 
-const liveHeader = (status: SessionStatus): LiveHeader => ({
-  kind: "live",
-  status,
-  activity: { kind: "idle" },
-});
+const liveHeader = (status: SessionStatus): LiveHeader => {
+  return {
+    kind: "live",
+    status,
+    activity: { kind: "idle" },
+  };
+};
 
 const fixtureSections = (): Map<string, string[]> => {
   const text = readFileSync(new URL("./fixtures/render-parity.txt", import.meta.url), "utf8");
@@ -70,7 +72,11 @@ for (const width of FIXTURE_WIDTHS) {
 
 test("card shows the version in its title", () => {
   const rendered = renderCard(liveHeader(parityStatus), plainPalette, "9.9.9", 100);
-  assert.ok(rendered.some((line) => line.includes("π 9.9.9")));
+  assert.ok(
+    rendered.some((line) => {
+      return line.includes("π 9.9.9");
+    }),
+  );
 });
 
 test("every rendered line fills the terminal width", () => {

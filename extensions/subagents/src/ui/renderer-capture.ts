@@ -24,7 +24,11 @@ export const rowRenderers = (
 ): ToolRenderers | undefined => {
   const runner = (globalThis as Slots)[RUNNER_SLOT] as ExtensionRunner | undefined;
   try {
-    return runner?.resolveToolRenderers(name, () => base) ?? base;
+    return (
+      runner?.resolveToolRenderers(name, () => {
+        return base;
+      }) ?? base
+    );
   } catch {
     return base;
   }

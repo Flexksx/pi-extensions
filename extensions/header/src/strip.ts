@@ -4,7 +4,6 @@ import { bottomRow, singleFrameOf, singleRow, titleOf, topRow } from "./box.ts";
 import { formatModelSubtitle, formatSpend, formatUsage, gaugeOf, renderGauge } from "./format.ts";
 import type { Activity, LiveHeader } from "./header-state.ts";
 import type { Palette } from "./palette.ts";
-import { percentOf } from "./status.ts";
 
 const SPINNER_FRAMES = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
 const IDLE_GLYPH = "◆";
@@ -43,7 +42,7 @@ export const renderStrip = (
     "muted",
     ` · ${formatModelSubtitle(status.model)}`,
   )}`;
-  const gauge = renderGauge(gaugeOf(percentOf(status.usage)), palette);
+  const gauge = renderGauge(gaugeOf(status.usage), palette);
   const usage = `${gauge}${" ".repeat(COLUMN_GAP)}${palette.tone("dim", formatUsage(status.usage))}`;
   const spend = `${palette.tone("dim", formatSpend(status.spend))}${" ".repeat(
     COLUMN_GAP,

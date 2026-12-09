@@ -52,7 +52,11 @@ export const createToolProxy = (ownTools: ReadonlySet<string>) => {
       bridge = undefined;
     },
     split(allow: readonly string[]): ChildTools {
-      const callable = new Set(loadout?.callable.map((t) => t.name));
+      const callable = new Set(
+        loadout?.callable.map((t) => {
+          return t.name;
+        }),
+      );
       const result: ChildTools = { local: [], proxied: [] };
       const unknown: string[] = [];
       for (const name of allow) {
@@ -60,7 +64,9 @@ export const createToolProxy = (ownTools: ReadonlySet<string>) => {
           result.local.push(name);
           continue;
         }
-        const tool = loadout?.registered.find((t) => t.name === name);
+        const tool = loadout?.registered.find((t) => {
+          return t.name === name;
+        });
         if (!tool || !callable.has(name) || ownTools.has(name) || NEVER_PROXY.has(name)) {
           unknown.push(name);
         } else {

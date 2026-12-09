@@ -68,18 +68,17 @@ export const subagentTool = ({ manager, proxy, rows, onSpawn }: SubagentToolDeps
         };
       }
 
-      const stopUpdates = run.onChange(() =>
-        onUpdate?.({
+      const stopUpdates = run.onChange(() => {
+        return onUpdate?.({
           content: [{ type: "text", text: run.lastTool ?? "" }],
           details,
-        }),
-      );
-      const abort = () =>
-        void run
-          .abort()
-          .catch((error) =>
-            ctx.ui.notify(`Could not abort ${run.id}: ${errorText(error)}`, "error"),
-          );
+        });
+      });
+      const abort = () => {
+        void run.abort().catch((error) => {
+          ctx.ui.notify(`Could not abort ${run.id}: ${errorText(error)}`, "error");
+        });
+      };
       signal?.addEventListener("abort", abort, { once: true });
       const outcome = await manager.foreground(run, params.task);
       stopUpdates();
@@ -107,7 +106,9 @@ const describeAgents = (agents: Map<string, AgentDef>, error: string | undefined
     return `${intro}\n\nUnavailable: ${error}`;
   }
   const list = [...agents.values()]
-    .map((a) => `- ${a.name}: ${a.description} (tools: ${a.tools.join(", ")})`)
+    .map((a) => {
+      return `- ${a.name}: ${a.description} (tools: ${a.tools.join(", ")})`;
+    })
     .join("\n");
   return `${intro}\n\nAgents:\n${list}`;
 };

@@ -42,10 +42,7 @@ export const singleFrameOf = (width: number): SingleFrame | HiddenFrame => {
   return { kind: "single", inner: width - EDGE_WIDTH };
 };
 
-export const splitFrameOf = (width: number): SplitFrame | HiddenFrame => {
-  if (width < SPLIT_WIDTH) {
-    return hiddenFrame;
-  }
+const splitFrameOf = (width: number): SplitFrame => {
   const inner = width - EDGE_WIDTH;
   const left = Math.min(
     LEFT_MAX,
@@ -55,7 +52,16 @@ export const splitFrameOf = (width: number): SplitFrame | HiddenFrame => {
   return { kind: "split", left, right };
 };
 
-export const titleOf = (version: string): string => ` π ${version} `;
+export const frameForCard = (width: number): Frame => {
+  if (width < SPLIT_WIDTH) {
+    return singleFrameOf(width);
+  }
+  return splitFrameOf(width);
+};
+
+export const titleOf = (version: string): string => {
+  return ` π ${version} `;
+};
 
 const padCell = (text: string, width: number): string => {
   const clipped = truncateToWidth(text, Math.max(0, width));
@@ -69,8 +75,9 @@ const centreCell = (text: string, width: number): string => {
   return `${SPACE.repeat(left)}${clipped}${SPACE.repeat(slack - left)}`;
 };
 
-const clippedTitle = (title: string, room: number): string =>
-  truncateToWidth(title, Math.max(0, room - TITLE_SLACK));
+const clippedTitle = (title: string, room: number): string => {
+  return truncateToWidth(title, Math.max(0, room - TITLE_SLACK));
+};
 
 export const topRow = (frame: VisibleFrame, title: string, palette: Palette): string => {
   const room = frame.kind === "single" ? frame.inner : frame.left;
@@ -97,8 +104,9 @@ export const bottomRow = (frame: VisibleFrame, palette: Palette): string => {
   );
 };
 
-const cellOf = (frame: SingleFrame, text: string): string =>
-  `${SPACE}${padCell(text, frame.inner - CELL_PADDING * 2)}${SPACE}`;
+const cellOf = (frame: SingleFrame, text: string): string => {
+  return `${SPACE}${padCell(text, frame.inner - CELL_PADDING * 2)}${SPACE}`;
+};
 
 export const singleRow = (frame: SingleFrame, text: string, palette: Palette): string => {
   const edge = palette.tone("border", BOX_VERTICAL);

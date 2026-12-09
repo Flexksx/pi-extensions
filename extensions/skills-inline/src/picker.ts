@@ -12,8 +12,8 @@ export type PickerResult =
   | { kind: PickerResultKind.SELECTED; name: string }
   | { kind: PickerResultKind.CANCELLED };
 
-export const pickSkill = (skills: Skill[], ctx: ExtensionContext): Promise<PickerResult> =>
-  ctx.ui.custom<PickerResult>(
+export const pickSkill = (skills: Skill[], ctx: ExtensionContext): Promise<PickerResult> => {
+  return ctx.ui.custom<PickerResult>(
     (tui, theme, keybindings, done) => {
       const input = new Input({ prompt: "$" });
       input.focused = true;
@@ -25,23 +25,39 @@ export const pickSkill = (skills: Skill[], ctx: ExtensionContext): Promise<Picke
         "tui.select.confirm",
       ] as const;
       const makeList = (query: string) => {
-        const matches = fuzzyFilter(skills, query, (skill) => skill.name);
+        const matches = fuzzyFilter(skills, query, (skill) => {
+          return skill.name;
+        });
         const list = new SelectList(
-          matches.map((skill) => ({
-            value: skill.name,
-            label: skill.name,
-            description: skill.description,
-          })),
+          matches.map((skill) => {
+            return {
+              value: skill.name,
+              label: skill.name,
+              description: skill.description,
+            };
+          }),
           7,
           {
-            selectedPrefix: (text) => theme.fg("accent", text),
-            selectedText: (text) => theme.fg("accent", text),
-            description: (text) => theme.fg("muted", text),
-            scrollInfo: (text) => theme.fg("dim", text),
-            noMatch: (text) => theme.fg("dim", text),
+            selectedPrefix: (text) => {
+              return theme.fg("accent", text);
+            },
+            selectedText: (text) => {
+              return theme.fg("accent", text);
+            },
+            description: (text) => {
+              return theme.fg("muted", text);
+            },
+            scrollInfo: (text) => {
+              return theme.fg("dim", text);
+            },
+            noMatch: (text) => {
+              return theme.fg("dim", text);
+            },
           },
         );
-        list.onSelect = (item) => done({ kind: PickerResultKind.SELECTED, name: item.value });
+        list.onSelect = (item) => {
+          done({ kind: PickerResultKind.SELECTED, name: item.value });
+        };
         return list;
       };
       let list = makeList("");
@@ -55,10 +71,9 @@ export const pickSkill = (skills: Skill[], ctx: ExtensionContext): Promise<Picke
           const rows = [...list.render(innerWidth), ...input.render(innerWidth)];
           return [
             topBorder,
-            ...rows.map(
-              (row) =>
-                `${theme.fg("accent", "│")}${truncateToWidth(row, innerWidth, "", true)}${theme.fg("accent", "│")}`,
-            ),
+            ...rows.map((row) => {
+              return `${theme.fg("accent", "│")}${truncateToWidth(row, innerWidth, "", true)}${theme.fg("accent", "│")}`;
+            }),
             bottomBorder,
           ];
         },
@@ -73,7 +88,11 @@ export const pickSkill = (skills: Skill[], ctx: ExtensionContext): Promise<Picke
             if (selected) {
               done({ kind: PickerResultKind.SELECTED, name: selected.value });
             }
-          } else if (selectionKeys.some((key) => keybindings.matches(data, key))) {
+          } else if (
+            selectionKeys.some((key) => {
+              return keybindings.matches(data, key);
+            })
+          ) {
             list.handleInput(data);
           } else {
             input.handleInput(data);
@@ -88,3 +107,4 @@ export const pickSkill = (skills: Skill[], ctx: ExtensionContext): Promise<Picke
       overlayOptions: { anchor: "bottom-center", width: "90%", margin: { bottom: 4 } },
     },
   );
+};

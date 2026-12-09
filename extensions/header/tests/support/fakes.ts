@@ -2,8 +2,12 @@ import type { Palette } from "../../src/palette.ts";
 import { knownUsage, spendOf, unknownUsage } from "../../src/status.ts";
 
 export const plainPalette: Palette = {
-  tone: (_tone, text) => text,
-  emphasis: (text) => text,
+  tone: (_tone, text) => {
+    return text;
+  },
+  emphasis: (text) => {
+    return text;
+  },
 };
 
 export const parityStatus = {

@@ -111,7 +111,11 @@ export class Transcript {
 
 const textOf = (content: readonly { type: string; text?: string }[]): string => {
   return content
-    .filter((b) => b.type === "text")
-    .map((b) => b.text ?? "")
+    .filter((b) => {
+      return b.type === "text";
+    })
+    .map((b) => {
+      return b.text ?? "";
+    })
     .join("\n");
 };

@@ -41,8 +41,9 @@ export const knownUsage = (tokens: number, window: number): Usage => {
   return { kind: "known", tokens, window };
 };
 
-export const percentOf = (usage: Usage): number | null =>
-  usage.kind === "unknown" ? null : (usage.tokens / usage.window) * PERCENT_SCALE;
+export const percentOf = (usage: Usage): number | null => {
+  return usage.kind === "unknown" ? null : (usage.tokens / usage.window) * PERCENT_SCALE;
+};
 
 export type Spend = { readonly usd: number };
 
@@ -74,8 +75,9 @@ const periodOf = (hour: number): GreetingPeriod => {
   return "evening";
 };
 
-const isHourOfDay = (hour: number): boolean =>
-  Number.isInteger(hour) && hour >= FIRST_HOUR && hour <= LAST_HOUR;
+const isHourOfDay = (hour: number): boolean => {
+  return Number.isInteger(hour) && hour >= FIRST_HOUR && hour <= LAST_HOUR;
+};
 
 export const greetingOf = (hour: number, name: string): Greeting => {
   if (!isHourOfDay(hour)) {

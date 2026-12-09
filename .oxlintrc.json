@@ -8,6 +8,7 @@
     "reportUnusedDisableDirectives": "deny"
   },
   "rules": {
+    "eslint/arrow-body-style": ["error", "always"],
     "eslint/class-methods-use-this": "error",
     "eslint/complexity": ["error", 18],
     "eslint/max-depth": ["error", 3],
@@ -17,5 +18,13 @@
     "typescript/no-floating-promises": "error",
     "typescript/no-misused-promises": "error",
     "unicorn/no-static-only-class": "error"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["**/tests/**"],
+      "rules": {
+        "typescript/no-floating-promises": "off"
+      }
+    }
+  ]
 }

@@ -8,16 +8,26 @@ export const createWidget = (visibleRuns: () => Run[]) => {
   return (tui: TUI, theme: Theme): Component & { dispose(): void } => {
     let frame = 0;
     const timer = setInterval(() => {
-      if (!visibleRuns().some((r) => r.active)) {
+      if (
+        !visibleRuns().some((r) => {
+          return r.active;
+        })
+      ) {
         return;
       }
       frame++;
       tui.requestRender();
     }, TICK_MS);
     return {
-      render: (width) => visibleRuns().flatMap((run) => glimpseLines(run, theme, width, frame)),
+      render: (width) => {
+        return visibleRuns().flatMap((run) => {
+          return glimpseLines(run, theme, width, frame);
+        });
+      },
       invalidate() {},
-      dispose: () => clearInterval(timer),
+      dispose: () => {
+        return clearInterval(timer);
+      },
     };
   };
 };

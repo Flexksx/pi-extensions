@@ -21,19 +21,27 @@ test("an unknown usage has no percent", () => {
 });
 
 test("a known usage rejects a window of zero", () => {
-  assert.throws(() => knownUsage(42_000, 0), InvalidUsage);
+  assert.throws(() => {
+    knownUsage(42_000, 0);
+  }, InvalidUsage);
 });
 
 test("a known usage rejects a negative window", () => {
-  assert.throws(() => knownUsage(42_000, -1), InvalidUsage);
+  assert.throws(() => {
+    knownUsage(42_000, -1);
+  }, InvalidUsage);
 });
 
 test("a known usage rejects negative tokens", () => {
-  assert.throws(() => knownUsage(-1, 200_000), InvalidUsage);
+  assert.throws(() => {
+    knownUsage(-1, 200_000);
+  }, InvalidUsage);
 });
 
 test("a known usage rejects a non-finite token count", () => {
-  assert.throws(() => knownUsage(Number.NaN, 200_000), InvalidUsage);
+  assert.throws(() => {
+    knownUsage(Number.NaN, 200_000);
+  }, InvalidUsage);
 });
 
 test("a known usage accepts tokens above the window", () => {
@@ -46,11 +54,15 @@ test("a spend accepts zero and positive amounts", () => {
 });
 
 test("a spend rejects a negative amount", () => {
-  assert.throws(() => spendOf(-0.01), InvalidSpend);
+  assert.throws(() => {
+    spendOf(-0.01);
+  }, InvalidSpend);
 });
 
 test("a spend rejects a non-finite amount", () => {
-  assert.throws(() => spendOf(Number.POSITIVE_INFINITY), InvalidSpend);
+  assert.throws(() => {
+    spendOf(Number.POSITIVE_INFINITY);
+  }, InvalidSpend);
 });
 
 test("a greeting follows the hour boundaries", () => {
@@ -67,7 +79,13 @@ test("a greeting keeps the operator name", () => {
 });
 
 test("a greeting rejects hours outside the day", () => {
-  assert.throws(() => greetingOf(-1, "Ana"), InvalidHour);
-  assert.throws(() => greetingOf(24, "Ana"), InvalidHour);
-  assert.throws(() => greetingOf(12.5, "Ana"), InvalidHour);
+  assert.throws(() => {
+    greetingOf(-1, "Ana");
+  }, InvalidHour);
+  assert.throws(() => {
+    greetingOf(24, "Ana");
+  }, InvalidHour);
+  assert.throws(() => {
+    greetingOf(12.5, "Ana");
+  }, InvalidHour);
 });

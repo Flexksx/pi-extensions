@@ -8,7 +8,6 @@ import {
   formatTokens,
   formatUsage,
   gaugeOf,
-  InvalidPercent,
   renderGauge,
 } from "../src/format.ts";
 import { knownUsage, spendOf, unknownUsage } from "../src/status.ts";
@@ -62,15 +61,15 @@ test("the model subtitle joins effort and provider", () => {
 });
 
 const reading = (percent: number) => {
-  const gauge = gaugeOf(percent);
+  const gauge = gaugeOf(knownUsage(percent, 100));
   if (gauge.kind !== "reading") {
     throw new Error(`expected a reading for ${percent}`);
   }
   return gauge;
 };
 
-test("a gauge has no reading without a percent", () => {
-  assert.deepEqual(gaugeOf(null), { kind: "unknown" });
+test("a gauge has no reading for unknown usage", () => {
+  assert.deepEqual(gaugeOf(unknownUsage), { kind: "unknown" });
 });
 
 test("a gauge fills ten cells at full usage", () => {
@@ -99,18 +98,10 @@ test("a gauge caps its fill above full usage", () => {
   assert.equal(reading(120).percent, 120);
 });
 
-test("a gauge rejects a negative percent", () => {
-  assert.throws(() => gaugeOf(-1), InvalidPercent);
-});
-
-test("a gauge rejects a non-finite percent", () => {
-  assert.throws(() => gaugeOf(Number.NaN), InvalidPercent);
-});
-
 test("an unknown gauge prints empty cells and dashes", () => {
-  assert.equal(renderGauge(gaugeOf(null), plainPalette), "░░░░░░░░░░ --");
+  assert.equal(renderGauge(gaugeOf(unknownUsage), plainPalette), "░░░░░░░░░░ --");
 });
 
 test("a reading prints filled cells, empty cells and the percent", () => {
-  assert.equal(renderGauge(gaugeOf(21.375), plainPalette), "██░░░░░░░░ 21%");
+  assert.equal(renderGauge(gaugeOf(knownUsage(21.375, 100)), plainPalette), "██░░░░░░░░ 21%");
 });

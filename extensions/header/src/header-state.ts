@@ -41,16 +41,20 @@ export const dormantHeader: HeaderState = { kind: "dormant" };
 
 const idleActivity: Activity = { kind: "idle" };
 
-const liveWithoutActivity = (status: SessionStatus): LiveHeader => ({
-  kind: "live",
-  status,
-  activity: idleActivity,
-});
+const liveWithoutActivity = (status: SessionStatus): LiveHeader => {
+  return {
+    kind: "live",
+    status,
+    activity: idleActivity,
+  };
+};
 
-const withActivity = (header: LiveHeader, activity: Activity): LiveHeader => ({
-  ...header,
-  activity,
-});
+const withActivity = (header: LiveHeader, activity: Activity): LiveHeader => {
+  return {
+    ...header,
+    activity,
+  };
+};
 
 const tickOf = (activity: Activity): Activity => {
   if (activity.kind === "idle") {

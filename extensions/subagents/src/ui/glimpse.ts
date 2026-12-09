@@ -32,7 +32,9 @@ export const statsLine = (run: Run): string => {
     .join(" · ");
 };
 
-const spinnerFrame = (frame: number): string => SPINNER[frame % SPINNER.length] ?? "";
+const spinnerFrame = (frame: number): string => {
+  return SPINNER[frame % SPINNER.length] ?? "";
+};
 
 const shownActivity = (run: Run): Activity => {
   const holding = run.activity === "thinking" && Date.now() - run.lastToolEndedAt < HOLD_TOOL_MS;

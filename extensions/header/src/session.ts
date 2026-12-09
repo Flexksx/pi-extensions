@@ -36,7 +36,9 @@ const gitName = (): string => {
   }
 };
 
-const capitalise = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1);
+const capitalise = (word: string): string => {
+  return word.charAt(0).toUpperCase() + word.slice(1);
+};
 
 const operatorName = (): string => {
   const configured = process.env.PI_HEADER_NAME?.trim();
@@ -50,10 +52,12 @@ const operatorName = (): string => {
   return capitalise(userInfo().username);
 };
 
-export const readOperator = (): Operator => ({
-  name: operatorName(),
-  home: homedir(),
-});
+export const readOperator = (): Operator => {
+  return {
+    name: operatorName(),
+    home: homedir(),
+  };
+};
 
 type BranchEntries = ReturnType<ExtensionContext["sessionManager"]["getBranch"]>;
 
@@ -68,10 +72,11 @@ export const sessionCost = (entries: BranchEntries): number => {
   return total;
 };
 
-export const shortenDirectory = (path: string, home: string): string =>
-  path.startsWith(`${home}${HOME_SEPARATOR}`)
+export const shortenDirectory = (path: string, home: string): string => {
+  return path.startsWith(`${home}${HOME_SEPARATOR}`)
     ? `${HOME_GLYPH}${HOME_SEPARATOR}${path.slice(home.length + 1)}`
     : path;
+};
 
 const usageOf = (context: ExtensionContext): Usage => {
   const reported = context.getContextUsage();
@@ -99,10 +104,12 @@ export const readSessionStatus = (
   context: ExtensionContext,
   operator: Operator,
   now: Date,
-): SessionStatus => ({
-  greeting: greetingOf(now.getHours(), operator.name),
-  model: modelStatusOf(context),
-  usage: usageOf(context),
-  spend: spendOf(sessionCost(context.sessionManager.getBranch())),
-  directory: shortenDirectory(context.cwd, operator.home),
-});
+): SessionStatus => {
+  return {
+    greeting: greetingOf(now.getHours(), operator.name),
+    model: modelStatusOf(context),
+    usage: usageOf(context),
+    spend: spendOf(sessionCost(context.sessionManager.getBranch())),
+    directory: shortenDirectory(context.cwd, operator.home),
+  };
+};
