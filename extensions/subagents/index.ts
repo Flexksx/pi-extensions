@@ -1,4 +1,5 @@
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+
 import { registerSubagentsCommand } from "./command.ts";
 import { SubagentManager } from "./manager.ts";
 import { TOOL_NAMES } from "./protocol.ts";

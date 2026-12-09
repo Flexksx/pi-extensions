@@ -6,6 +6,7 @@ default:
 
 all: header skills-inline subagents
 	nixfmt flake.nix
+	oxfmt --write .
 
 # Run `format` for `header`.
 header:

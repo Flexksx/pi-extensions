@@ -3,6 +3,7 @@ import type {
   ExtensionContext,
   ToolDefinition,
 } from "@earendil-works/pi-coding-agent";
+
 import type { AgentDef } from "./agents.ts";
 import { createChildSession } from "./child-session.ts";
 import { type BridgeDetails, MESSAGE_TYPES, type MessageType, TOOL_NAMES } from "./protocol.ts";
@@ -21,6 +22,23 @@ const DID: Record<Interaction["kind"], string> = {
 
 type Host = Pick<ExtensionAPI, "sendMessage" | "getThinkingLevel">;
 type SendOptions = Parameters<ExtensionAPI["sendMessage"]>[1];
+
+const describeRun = (run: Run): string => `Subagent ${run.id} (${run.agent.name})`;
+
+const summarizeInteractions = (run: Run): string => {
+  const lines = run
+    .unreported()
+    .map(
+      (i) =>
+        `- ${i.by === "user" ? "The user" : "The main agent"} ${DID[i.kind]}: "${clip(i.text)}"`,
+    );
+  run.markReported();
+  return [
+    `Interactions with ${run.id}:`,
+    ...lines,
+    `Status: ${run.status}. Latest answer: "${clip(run.result())}"`,
+  ].join("\n");
+};
 
 export class SubagentManager {
   replyGate = false;
@@ -99,7 +117,7 @@ export class SubagentManager {
   }
 
   message(run: Run, text: string): void {
-    this.send(run, MESSAGE_TYPES.message, `${this.from(run)} says:`, text, {
+    this.send(run, MESSAGE_TYPES.message, `${describeRun(run)} says:`, text, {
       deliverAs: "steer",
     });
   }
@@ -126,7 +144,7 @@ export class SubagentManager {
       this.send(
         run,
         MESSAGE_TYPES.ask,
-        `${this.from(run)} asks (answer with ${TOOL_NAMES.reply} id="${run.id}"):`,
+        `${describeRun(run)} asks (answer with ${TOOL_NAMES.reply} id="${run.id}"):`,
         question,
         { triggerTurn: true, deliverAs: "steer" },
       );
@@ -145,19 +163,9 @@ export class SubagentManager {
     }
   }
 
-  reply(run: Run, ask: PendingAsk, answer: string, by: Interaction["by"]): void {
-    if (run.pendingAsk !== ask) {
-      throw new Error(
-        `The question from ${run.id} was answered or withdrawn before the reply was sent`,
-      );
-    }
-    run.record({ by, kind: by === "user" ? "answer" : "reply", text: answer });
-    ask.resolve(`${by === "user" ? "The user" : "Your parent agent"} answered: ${answer}`);
-  }
-
   async input(run: Run, text: string): Promise<void> {
     if (run.pendingAsk) {
-      return this.reply(run, run.pendingAsk, text, "user");
+      return run.reply(run.pendingAsk, text, "user");
     }
     if (!run.session) {
       throw new Error(`${run.id} has no session (${run.status}); nothing was sent`);
@@ -176,20 +184,16 @@ export class SubagentManager {
     if (!run.unreported().some((i) => i.by === "user")) {
       return;
     }
-    const brief = this.brief(run);
+    const brief = summarizeInteractions(run);
     this.send(
       run,
       MESSAGE_TYPES.interaction,
-      `The user worked with ${this.from(run)} directly. For your information; no reply needed:`,
+      `The user worked with ${describeRun(run)} directly. For your information; no reply needed:`,
       brief,
       {
         triggerTurn: false,
       },
     );
-  }
-
-  async abort(run: Run): Promise<void> {
-    await run.session?.abort();
   }
 
   async shutdown(): Promise<void> {
@@ -239,11 +243,11 @@ export class SubagentManager {
     if (run.foreground) {
       run.foreground({ kind: "settled" });
     } else if (origin === "parent") {
-      const interactions = run.unreported().length > 0 ? `\n\n${this.brief(run)}` : "";
+      const interactions = run.unreported().length > 0 ? `\n\n${summarizeInteractions(run)}` : "";
       this.send(
         run,
         MESSAGE_TYPES.result,
-        `${this.from(run)} ${run.status}:`,
+        `${describeRun(run)} ${run.status}:`,
         truncate(run.error ?? run.result()) + interactions,
         {
           triggerTurn: true,
@@ -253,27 +257,8 @@ export class SubagentManager {
     }
   }
 
-  private brief(run: Run): string {
-    const lines = run
-      .unreported()
-      .map(
-        (i) =>
-          `- ${i.by === "user" ? "The user" : "The main agent"} ${DID[i.kind]}: "${clip(i.text)}"`,
-      );
-    run.markReported();
-    return [
-      `Interactions with ${run.id}:`,
-      ...lines,
-      `Status: ${run.status}. Latest answer: "${clip(run.result())}"`,
-    ].join("\n");
-  }
-
   private stale(run: Run): boolean {
     return run.generation !== this.generation;
-  }
-
-  private from(run: Run): string {
-    return `Subagent ${run.id} (${run.agent.name})`;
   }
 
   private send(

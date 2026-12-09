@@ -1,5 +1,6 @@
 import type { ExtensionAPI, Theme } from "@earendil-works/pi-coding-agent";
 import { Box, Text } from "@earendil-works/pi-tui";
+
 import { type BridgeDetails, MESSAGE_TYPES } from "../protocol.ts";
 
 type Color = Parameters<Theme["fg"]>[0];

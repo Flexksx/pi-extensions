@@ -1,4 +1,5 @@
 import { defineTool, type ExtensionContext } from "@earendil-works/pi-coding-agent";
+
 import { type AgentDef, loadAgents } from "../agents.ts";
 import type { SubagentManager } from "../manager.ts";
 import {
@@ -14,7 +15,7 @@ export interface SubagentToolDeps {
   manager: SubagentManager;
   proxy: ToolProxy;
   rows: SubagentRows;
-  onSpawn(ctx: ExtensionContext): void;
+  onSpawn: (ctx: ExtensionContext) => void;
 }
 
 export const subagentTool = ({ manager, proxy, rows, onSpawn }: SubagentToolDeps) => {
@@ -74,8 +75,8 @@ export const subagentTool = ({ manager, proxy, rows, onSpawn }: SubagentToolDeps
         }),
       );
       const abort = () =>
-        void manager
-          .abort(run)
+        void run
+          .abort()
           .catch((error) =>
             ctx.ui.notify(`Could not abort ${run.id}: ${errorText(error)}`, "error"),
           );

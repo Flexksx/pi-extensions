@@ -26,7 +26,7 @@ EOF
 			format)
 				printf 'all:'
 				printf ' %s' "${packages[@]}"
-				printf '\n\tnixfmt flake.nix\n\n'
+				printf '\n\tnixfmt flake.nix\n\toxfmt --write .\n\n'
 				;;
 			lint | verify)
 				printf 'all:'

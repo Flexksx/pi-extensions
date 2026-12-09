@@ -1,4 +1,5 @@
 import type { AgentSession } from "@earendil-works/pi-coding-agent";
+
 import type { AgentDef } from "./agents.ts";
 import { TOOL_NAMES } from "./protocol.ts";
 
@@ -128,6 +129,20 @@ export class Run {
 
   markReported(): void {
     this.reported = this.interactions.length;
+  }
+
+  reply(ask: PendingAsk, answer: string, by: Interaction["by"]): void {
+    if (this.pendingAsk !== ask) {
+      throw new Error(
+        `The question from ${this.id} was answered or withdrawn before the reply was sent`,
+      );
+    }
+    this.record({ by, kind: by === "user" ? "answer" : "reply", text: answer });
+    ask.resolve(`${by === "user" ? "The user" : "Your parent agent"} answered: ${answer}`);
+  }
+
+  async abort(): Promise<void> {
+    await this.session?.abort();
   }
 
   stats(): { tokens: number; cost: number; model?: string } {

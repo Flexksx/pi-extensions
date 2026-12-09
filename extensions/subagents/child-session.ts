@@ -1,4 +1,5 @@
 import path from "node:path";
+
 import {
   type AgentSession,
   createAgentSession,
@@ -10,6 +11,7 @@ import {
   SettingsManager,
   type ToolDefinition,
 } from "@earendil-works/pi-coding-agent";
+
 import type { AgentDef } from "./agents.ts";
 
 let runtimePromise: Promise<ModelRuntime> | undefined;

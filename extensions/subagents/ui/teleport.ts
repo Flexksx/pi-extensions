@@ -8,6 +8,7 @@ import {
   truncateToWidth,
   visibleWidth,
 } from "@earendil-works/pi-tui";
+
 import type { Run } from "../run.ts";
 import { glimpseLines, TICK_MS } from "./glimpse.ts";
 import { Transcript } from "./transcript.ts";
@@ -121,7 +122,12 @@ export class TeleportView implements Component, Focusable {
     lines.push(...body.map(row));
     const ask = this.run.pendingAsk;
     lines.push(row(ask ? th.fg("warning", `? ${ask.question.replace(/\s+/g, " ")}`) : ""));
-    const verb = ask ? "answer" : this.run.active ? "steer" : "continue";
+    let verb = "continue";
+    if (ask) {
+      verb = "answer";
+    } else if (this.run.active) {
+      verb = "steer";
+    }
     lines.push(
       row(`${th.fg("accent", verb)} ${this.input.render(inner - verb.length - 1)[0] ?? ""}`),
     );

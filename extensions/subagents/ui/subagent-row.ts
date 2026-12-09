@@ -1,4 +1,5 @@
 import { type Component, Text } from "@earendil-works/pi-tui";
+
 import type { SubagentRows } from "../protocol.ts";
 import type { Run } from "../run.ts";
 import { glimpseLines, statsLine } from "./glimpse.ts";

@@ -41,7 +41,7 @@ export const createToolProxy = (ownTools: ReadonlySet<string>) => {
   };
 
   return {
-    captureLoadout(next: ToolLoadout) {
+    captureLoadout(this: void, next: ToolLoadout) {
       loadout = next;
       return undefined;
     },

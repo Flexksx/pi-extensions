@@ -1,4 +1,5 @@
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+
 import type { SubagentManager } from "./manager.ts";
 import type { Run } from "./run.ts";
 import { errorText } from "./text.ts";
@@ -53,7 +54,7 @@ const teleport = async (
         run,
         {
           submit: (text) => void manager.input(run, text).catch(report("send to")),
-          abort: () => void manager.abort(run).catch(report("abort")),
+          abort: () => void run.abort().catch(report("abort")),
         },
         () => done(),
       ),

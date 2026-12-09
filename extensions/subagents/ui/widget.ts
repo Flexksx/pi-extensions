@@ -1,5 +1,6 @@
 import type { Theme } from "@earendil-works/pi-coding-agent";
 import type { Component, TUI } from "@earendil-works/pi-tui";
+
 import type { Run } from "../run.ts";
 import { glimpseLines, TICK_MS } from "./glimpse.ts";
 

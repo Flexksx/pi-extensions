@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
+
 import { CustomEditor, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { decodeKittyPrintable, isKeyRelease, Text } from "@earendil-works/pi-tui";
+
 import { PickerResultKind, pickSkill } from "./picker.ts";
 import { type LoadedSkill, matchSkill, type Skill, SkillMatchKind } from "./skill.ts";
 

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+
 import { matchSkill, SkillMatchKind, type Skill } from "../skill.ts";
 
 const skills: Skill[] = [
@@ -8,19 +9,19 @@ const skills: Skill[] = [
   { name: "nix-ops", path: "/skills/nix-ops" },
 ];
 
-test("matchSkill_exact name_returns that skill", () => {
+void test("matchSkill_exact name_returns that skill", () => {
   const result = matchSkill("nix-ops", skills);
 
   assert.deepEqual(result, { kind: SkillMatchKind.MATCHED, skill: skills[2] });
 });
 
-test("matchSkill_unique prefix_returns that skill", () => {
+void test("matchSkill_unique prefix_returns that skill", () => {
   const result = matchSkill("nix", skills);
 
   assert.deepEqual(result, { kind: SkillMatchKind.MATCHED, skill: skills[2] });
 });
 
-test("matchSkill_shared prefix_returns every candidate", () => {
+void test("matchSkill_shared prefix_returns every candidate", () => {
   const result = matchSkill("code", skills);
 
   assert.deepEqual(result, {
@@ -29,7 +30,7 @@ test("matchSkill_shared prefix_returns every candidate", () => {
   });
 });
 
-test("matchSkill_missing prefix_returns unmatched", () => {
+void test("matchSkill_missing prefix_returns unmatched", () => {
   const result = matchSkill("python", skills);
 
   assert.deepEqual(result, { kind: SkillMatchKind.UNMATCHED });

@@ -1,5 +1,6 @@
 import { defineTool } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
+
 import type { SubagentManager } from "../manager.ts";
 import { TOOL_NAMES } from "../protocol.ts";
 
@@ -37,7 +38,7 @@ export const replyTool = (manager: SubagentManager) => {
           throw new Error(`The user rejected this reply.${note ? ` Note: ${note}` : ""}`);
         }
       }
-      manager.reply(run, ask, answer, "parent");
+      run.reply(ask, answer, "parent");
       const text =
         answer === message
           ? `Sent to ${id}.`

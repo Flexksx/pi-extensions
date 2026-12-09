@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
 import { parseFrontmatter } from "@earendil-works/pi-coding-agent";
 
 export const AGENTS_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "agents");
@@ -22,19 +23,21 @@ export const loadAgents = (): Map<string, AgentDef> => {
     const { frontmatter, body } = parseFrontmatter(
       readFileSync(path.join(AGENTS_DIR, file), "utf8"),
     );
-    const fail = (problem: string): never => {
+    const fail: (problem: string) => never = (problem) => {
       throw new Error(`Agent file ${file}: ${problem}`);
     };
     const { description, tools, model, thinking } = frontmatter;
     if (typeof description !== "string" || !description.trim()) {
       fail("'description' must be a non-empty string");
     }
-    const toolList =
-      typeof tools === "string"
-        ? tools.split(",")
-        : Array.isArray(tools)
-          ? tools
-          : fail("'tools' must be a list or a comma-separated string");
+    let toolList: unknown[];
+    if (typeof tools === "string") {
+      toolList = tools.split(",");
+    } else if (Array.isArray(tools)) {
+      toolList = tools;
+    } else {
+      fail("'tools' must be a list or a comma-separated string");
+    }
     if (!toolList.every((t): t is string => typeof t === "string")) {
       fail("every entry in 'tools' must be a string");
     }

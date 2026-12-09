@@ -6,6 +6,7 @@ import {
   UserMessageComponent,
 } from "@earendil-works/pi-coding-agent";
 import { Container, type TUI } from "@earendil-works/pi-tui";
+
 import { rowRenderers } from "./renderer-capture.ts";
 
 export class Transcript {

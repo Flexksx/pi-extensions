@@ -1,5 +1,6 @@
 import { defineTool, type ToolDefinition } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
+
 import type { SubagentManager } from "../manager.ts";
 import { TOOL_NAMES } from "../protocol.ts";
 import type { Run } from "../run.ts";

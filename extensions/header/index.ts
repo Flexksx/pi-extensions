@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { homedir, userInfo } from "node:os";
+
 import type {
   ExtensionAPI,
   ExtensionContext,
