@@ -6,7 +6,7 @@ This workspace publishes three independent Pi extensions:
 - `@flexksx/pi-skills-inline` lets a user select and invoke skills with `$` and expands matching `$skill-name` or `/skill-name` references.
 - `@flexksx/pi-subagents` adds focused child Pi sessions through the `subagent` and `reply_to_subagent` tools.
 
-See `extensions/subagents/README.md` for subagent usage and architecture.
+See [the subagents README](packages/subagents/README.md) for usage and architecture.
 
 ## Install
 
@@ -19,7 +19,7 @@ pi install npm:@flexksx/pi-header
 Install a local package while developing:
 
 ```sh
-pi install ~/Projects/pi-extensions/extensions/header
+pi install ~/Projects/pi-extensions/packages/header
 ```
 
 Reload Pi after installing or updating a package:
@@ -43,7 +43,7 @@ just test subagents
 just verify header
 ```
 
-Every package owns a `Justfile`, a TypeScript configuration, and tests in `extensions/<name>/tests`.
+Every package owns a `Justfile`, a TypeScript configuration, and tests in `packages/<name>/tests`.
 Run `just sync` after adding or removing a package to regenerate native Just subcommand completion.
 
 ## Release

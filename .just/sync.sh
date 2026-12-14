@@ -3,7 +3,7 @@ set -euo pipefail
 
 actions=(format check lint test pack publish verify)
 mapfile -t packages < <(
-	find extensions -mindepth 1 -maxdepth 1 -type d \
+	find packages -mindepth 1 -maxdepth 1 -type d \
 		-exec test -f '{}/package.json' \; \
 		-exec test -f '{}/Justfile' \; \
 		-printf '%f\n' | sort
@@ -50,7 +50,7 @@ EOF
 
 		for package in "${packages[@]}"; do
 			printf '# Run `%s` for `%s`.\n' "$action" "$package"
-			printf '%s:\n\tcd extensions/%s && just %s\n\n' "$package" "$package" "$action"
+			printf '%s:\n\tcd packages/%s && just %s\n\n' "$package" "$package" "$action"
 		done
 	} > "$temporary"
 	mv "$temporary" "$output"

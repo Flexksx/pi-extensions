@@ -32,7 +32,7 @@ importers:
         specifier: 7.0.2
         version: 7.0.2
 
-  extensions/header:
+  packages/header:
     dependencies:
       '@earendil-works/pi-coding-agent':
         specifier: ^1.7.0
@@ -41,7 +41,7 @@ importers:
         specifier: ^1.7.0
         version: 1.7.0
 
-  extensions/skills-inline:
+  packages/skills-inline:
     dependencies:
       '@earendil-works/pi-coding-agent':
         specifier: ^1.7.0
@@ -50,7 +50,7 @@ importers:
         specifier: ^1.7.0
         version: 1.7.0
 
-  extensions/subagents:
+  packages/subagents:
     dependencies:
       '@earendil-works/pi-coding-agent':
         specifier: ^1.7.0

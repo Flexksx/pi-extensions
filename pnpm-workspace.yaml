@@ -1,5 +1,5 @@
 packages:
-  - extensions/*
+  - packages/*
 
 allowBuilds:
   protobufjs: true

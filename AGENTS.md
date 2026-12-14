@@ -2,10 +2,10 @@
 
 ## Project map
 
-- `extensions/header` publishes `@flexksx/pi-header`, which renders the Pi session header.
+- `packages/header` publishes `@flexksx/pi-header`, which renders the Pi session header.
   It keeps a pure renderer core in `src` and every Pi effect in `src/index.ts`.
-- `extensions/skills-inline` publishes `@flexksx/pi-skills-inline`, which selects and invokes installed skills.
-- `extensions/subagents` publishes `@flexksx/pi-subagents`, which runs child Pi sessions and owns its UI, tools and lifecycle.
+- `packages/skills-inline` publishes `@flexksx/pi-skills-inline`, which selects and invokes installed skills.
+- `packages/subagents` publishes `@flexksx/pi-subagents`, which runs child Pi sessions and owns its UI, tools and lifecycle.
 - The root is a private pnpm workspace coordinator. It never publishes a Pi extension.
 
 ## Commands
@@ -22,10 +22,10 @@ Run every workspace task through the root `Justfile`:
 - `just publish <package>`
 - `just verify [package]`
 
-Omit `[package]` to run the action for every package. The root generates native Just subrecipes from every direct `extensions/*` directory that contains both `package.json` and `Justfile`; run `just sync` after adding or removing a package. Adding one needs no root task change.
+Omit `[package]` to run the action for every package. The root generates native Just subrecipes from direct subdirectories of `packages/` with both `package.json` and `Justfile`; run `just sync` after adding or removing a package. Adding one needs no root task change.
 
 Each extension owns its own `Justfile`, `tsconfig.json`, package manifest and tests.
-Source lives in `extensions/<name>/src`, and tests live in `extensions/<name>/tests`. Test observable behavior and keep Pi APIs at the boundary.
+Source lives in `packages/<name>/src`, and tests live in `packages/<name>/tests`. Test observable behavior and keep Pi APIs at the boundary.
 
 ## Style
 
@@ -38,7 +38,7 @@ Switching on a discriminated union beats a ternary chain. A lookup table beats a
 The root `.oxlintrc.json` and `.oxfmtrc.json` apply to every package, so a package is only linted correctly when its `tsconfig.json` includes the files it ships.
 `oxlint` runs with type-aware rules enabled, treats warnings as failures, and enforces the rule set from the `code-quality` skill: no nested ternaries, no empty blocks, no stateless class members and no static-only classes.
 It also caps function complexity at 18, block nesting at 3 and parameters at 5; Pi callbacks need 5 parameters, so a wider signature belongs in an options object.
-The complexity cap is a ratchet set to the current worst function in `extensions/header/src/index.ts`, not a target.
+The complexity cap is a ratchet set to the current worst function in `packages/header/src/index.ts`, not a target.
 `.oxfmtrc.json` sorts imports and `package.json` keys.
 `node:test` declarations return promises, so the root config turns off `typescript/no-floating-promises` under `tests/`.
 

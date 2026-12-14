@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
 
 import { CustomEditor, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { decodeKittyPrintable, isKeyRelease, Text } from "@earendil-works/pi-tui";
+import { Text } from "@earendil-works/pi-tui";
 
-import { PickerResultKind, pickSkill } from "./picker.ts";
+import { pickSkill } from "./picker.ts";
+import { bindSkillPicker } from "./skill-picker-interaction.ts";
 import { type LoadedSkill, matchSkill, type Skill, SkillMatchKind } from "./skill.ts";
 
 const CUSTOM_TYPE = "user-invoked-skills";
@@ -36,25 +37,21 @@ export default (pi: ExtensionAPI) => {
     ctx.ui.setEditorComponent((tui, theme, keybindings) => {
       const editor =
         previous?.(tui, theme, keybindings) ?? new CustomEditor(tui, theme, keybindings);
-      const handleInput = editor.handleInput.bind(editor);
-      editor.handleInput = (data) => {
-        if (isKeyRelease(data)) {
-          return handleInput(data);
-        }
-        if (data !== "$" && decodeKittyPrintable(data) !== "$") {
-          return handleInput(data);
-        }
-        void pickSkill(availableSkills(pi), ctx).then((result) => {
-          if (result.kind === PickerResultKind.SELECTED) {
-            if (editor.insertTextAtCursor) {
-              editor.insertTextAtCursor(`$${result.name} `);
-            } else {
-              handleInput(`$${result.name} `);
-            }
-            tui.requestRender();
-          }
-        });
-      };
+      bindSkillPicker({
+        editor,
+        readAvailableSkills: () => {
+          return availableSkills(pi);
+        },
+        openPicker: (skills) => {
+          return pickSkill(skills, ctx);
+        },
+        requestRender: () => {
+          return tui.requestRender();
+        },
+        reportFailure: (error) => {
+          return ctx.ui.notify(`Skill picker failed: ${String(error)}`, "error");
+        },
+      });
       return editor;
     });
   });

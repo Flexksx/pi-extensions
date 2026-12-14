@@ -12,7 +12,7 @@ mod verify '.just/verify'
 default:
     just --list --list-submodules
 
-# Rebuild native Just action indexes from `extensions/*` packages.
+# Rebuild native Just action indexes from `packages/*`.
 sync:
     ./.just/sync.sh
 

@@ -9,13 +9,13 @@ all: header skills-inline subagents
 
 # Run `lint` for `header`.
 header:
-	cd extensions/header && just lint
+	cd packages/header && just lint
 
 # Run `lint` for `skills-inline`.
 skills-inline:
-	cd extensions/skills-inline && just lint
+	cd packages/skills-inline && just lint
 
 # Run `lint` for `subagents`.
 subagents:
-	cd extensions/subagents && just lint
+	cd packages/subagents && just lint
 
