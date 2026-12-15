@@ -38,25 +38,25 @@ flowchart LR
   index --> command & manager & tools & ui
   command --> manager & teleport["ui/teleport"]
   tools["tools/ subagent, reply, bridge"] --> manager & protocol & proxy
-  manager --> session["child-session"] & run & proxy["tool-proxy"] & protocol & text
+  manager --> session["core/run/adapters"] & run & proxy["tool-proxy"] & protocol & text
   ui["ui/ widget, teleport, transcript, messages, subagent-row, glimpse, renderer-capture"] --> run & protocol
   run --> agents & protocol
   session --> agents
 ```
 
-| Module                 | Job                                                                                                           |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `src/index.ts`         | Composition root: builds the proxy and manager, registers tools, renderers, the command and events.           |
-| `src/command.ts`       | `/subagents`: picks a run and opens the teleport overlay.                                                     |
-| `src/manager.ts`       | Owns runs: spawn, drive, foreground wait, ask, reply, user input, abort, shutdown, messages to the main chat. |
-| `src/child-session.ts` | Builds one child `AgentSession` with the SDK.                                                                 |
-| `src/tool-proxy.ts`    | Splits an agent's tools into local built-ins and proxied main-session tools.                                  |
-| `src/run.ts`           | State of one run and its live activity.                                                                       |
-| `src/agents.ts`        | Loads and validates `agents/*.md`.                                                                            |
-| `src/protocol.ts`      | Tool names, chat message types, and the shapes shared by tools and renderers.                                 |
-| `src/text.ts`          | Result truncation and error text.                                                                             |
-| `src/tools/`           | Tool definitions only: `subagent`, `reply_to_subagent`, and the child's bridge tools.                         |
-| `src/ui/`              | Rendering only: widget, teleport overlay, transcript, chat boxes, tool row, glimpse line, renderer capture.   |
+| Module                     | Job                                                                                                           |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `src/index.ts`             | Composition root: builds the proxy and manager, registers tools, renderers, the command and events.           |
+| `src/command.ts`           | `/subagents`: picks a run and opens the teleport overlay.                                                     |
+| `src/manager.ts`           | Owns runs: spawn, drive, foreground wait, ask, reply, user input, abort, shutdown, messages to the main chat. |
+| `src/core/run/adapters.ts` | Builds one child `AgentSession` with the SDK.                                                                 |
+| `src/tool-proxy.ts`        | Splits an agent's tools into local built-ins and proxied main-session tools.                                  |
+| `src/run.ts`               | State of one run and its live activity.                                                                       |
+| `src/agents.ts`            | Loads and validates `agents/*.md`.                                                                            |
+| `src/protocol.ts`          | Tool names, chat message types, and the shapes shared by tools and renderers.                                 |
+| `src/text.ts`              | Result truncation and error text.                                                                             |
+| `src/tools/`               | Tool definitions only: `subagent`, `reply_to_subagent`, and the child's bridge tools.                         |
+| `src/ui/`                  | Rendering only: widget, teleport overlay, transcript, chat boxes, tool row, glimpse line, renderer capture.   |
 
 `.dependency-cruiser.cjs` enforces the layering: no cycles, leaves import nothing local, `manager` knows no tools or UI, `tools/` never render, `ui/` never drives runs, and only `index.ts` wires.
 Check it from this directory:
@@ -67,7 +67,7 @@ npx -y -p typescript -p dependency-cruiser@16 depcruise --config .dependency-cru
 
 ## How it works
 
-- `child-session.ts` creates each child with the SDK: an in-memory session, no extensions, skills or context files, and the agent body as the system prompt.
+- `core/run/adapters.ts` creates each child with the SDK: an in-memory session, no extensions, skills or context files, and the agent body as the system prompt.
 - Built-in tools (`read`, `bash`, `edit`, `write`, `grep`, `find`, `ls`) run in the child.
 - Other allowed tools are proxied: the child's call runs through `executeTool()` of the latest main-session `subagent` call, so main-session hooks and permission prompts apply.
 - The spawn and reply tools are never given to a child, so subagents cannot nest.

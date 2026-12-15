@@ -12,7 +12,8 @@ import {
   type ToolDefinition,
 } from "@earendil-works/pi-coding-agent";
 
-import type { AgentDef } from "./agents.ts";
+import type { AgentDef } from "../../agents.ts";
+import type { CreateSubagentSession } from "./ports.ts";
 
 let runtimePromise: Promise<ModelRuntime> | undefined;
 
@@ -50,7 +51,7 @@ const splitModelRef = (ref: string): [string, string] => {
 
 type CreateOptions = NonNullable<Parameters<typeof createAgentSession>[0]>;
 
-export interface ChildOptions {
+interface ChildOptions {
   ctx: ExtensionContext;
   agent: AgentDef;
   runId: string;
@@ -128,4 +129,49 @@ export const createChildSession = async (opts: ChildOptions): Promise<AgentSessi
   });
   await session.bindExtensions({ mode: "print" });
   return session;
+};
+
+type SessionAdapterOptions = Omit<ChildOptions, "model"> & {
+  readonly trackSession: (session: AgentSession) => void;
+  readonly onTaskError: (session: AgentSession, error: unknown) => void;
+};
+
+export const createSubagentSessionAdapter = ({
+  trackSession,
+  onTaskError,
+  ...childOptions
+}: SessionAdapterOptions): CreateSubagentSession => {
+  const { sessionManager } = childOptions.ctx;
+  const parentSessionId = sessionManager.getSessionId();
+
+  const requireParentSession = (requestedParentSessionId: string): void => {
+    if (
+      requestedParentSessionId !== parentSessionId ||
+      sessionManager.getSessionId() !== parentSessionId
+    ) {
+      throw new Error("The parent session changed before the subagent could start");
+    }
+  };
+
+  return async (request) => {
+    requireParentSession(request.parentSessionId);
+    const session = await createChildSession({
+      ...childOptions,
+      model: request.modelReference.toString(),
+    });
+
+    try {
+      requireParentSession(request.parentSessionId);
+      trackSession(session);
+    } catch (error) {
+      session.dispose();
+      throw error;
+    }
+
+    const prompt = `Question:\n${request.question}\n\nContext from the main agent:\n${request.context}`;
+    void session.sendUserMessage(prompt).catch((error: unknown) => {
+      onTaskError(session, error);
+    });
+    return session.sessionId;
+  };
 };

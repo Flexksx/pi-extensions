@@ -27,7 +27,7 @@
     "release": "pnpm publish --access public"
   },
   "peerDependencies": {
-    "@earendil-works/pi-coding-agent": "^1.7.0",
+    "@earendil-works/pi-coding-agent": "^1.10.0",
     "typebox": "^1.3.27"
   },
   "pi": {

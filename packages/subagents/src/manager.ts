@@ -5,7 +5,7 @@ import type {
 } from "@earendil-works/pi-coding-agent";
 
 import type { AgentDef } from "./agents.ts";
-import { createChildSession } from "./child-session.ts";
+import { createChildSession } from "./core/run/adapters.ts";
 import { type BridgeDetails, MESSAGE_TYPES, type MessageType, TOOL_NAMES } from "./protocol.ts";
 import { type ForegroundOutcome, type Interaction, type PendingAsk, Run } from "./run.ts";
 import { clip, errorText, truncate } from "./text.ts";

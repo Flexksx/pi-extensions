@@ -16,10 +16,10 @@ module.exports = {
       to: { path: local, pathNot: "^src/(agents|protocol)\\.ts$" },
     },
     {
-      name: "child-session-builds-sessions-only",
+      name: "run-adapter-builds-sessions-only",
       severity: "error",
-      from: { path: "^src/child-session\\.ts$" },
-      to: { path: local, pathNot: "^src/agents\\.ts$" },
+      from: { path: "^src/core/run/adapters\\.ts$" },
+      to: { path: local, pathNot: "^src/(agents|core/run/ports)\\.ts$" },
     },
     {
       name: "manager-knows-no-tools-or-ui",
@@ -31,13 +31,13 @@ module.exports = {
       name: "tools-do-not-render",
       severity: "error",
       from: { path: "^src/tools/" },
-      to: { path: "^src/ui/|^src/(command|index|child-session)\\.ts$" },
+      to: { path: "^src/ui/|^src/(command|index|core/run/adapters)\\.ts$" },
     },
     {
       name: "ui-only-renders",
       severity: "error",
       from: { path: "^src/ui/" },
-      to: { path: "^src/tools/|^src/(manager|child-session|tool-proxy|command|index)\\.ts$" },
+      to: { path: "^src/tools/|^src/(manager|core/run/adapters|tool-proxy|command|index)\\.ts$" },
     },
     {
       name: "only-index-wires",
