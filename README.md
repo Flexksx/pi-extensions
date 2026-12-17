@@ -54,13 +54,13 @@ Run `just sync` after adding or removing a package to regenerate native Just sub
 ## Release
 
 The [Publish to npm workflow](.github/workflows/publish.yml) verifies the workspace, packs
-the selected extensions, and publishes through npm trusted publishing. It never publishes
-the private `tui-design-tokens` package.
+extensions with unpublished versions, and publishes through npm trusted publishing. It runs
+on pushes to `main` and never publishes the private `tui-design-tokens` package.
 
 ### One-time setup
 
-1. Merge the workflow into `main`. In GitHub **Settings → Environments**, create `npm`.
-   Add required reviewers and allow deployments only from the `main` branch.
+1. In GitHub **Settings → Environments**, configure `npm` to allow deployments only from
+   the `main` branch. Leave required reviewers disabled for automatic publishing.
 2. On npmjs.com, open **Settings → Trusted publishing** for each of `@flexksx/pi-header`,
    `@flexksx/pi-skills-inline`, and `@flexksx/pi-subagents`. Add a GitHub Actions trusted
    publisher with these values:
@@ -80,12 +80,12 @@ the private `tui-design-tokens` package.
 
 ### Publish a release
 
-Update the release versions and changelogs on `main`. On GitHub, open **Actions → Publish to npm
-→ Run workflow**, select `main` and `all` or a single extension, then approve the `npm`
-deployment after verification passes.
+Bump the version and update the changelog of each extension you want to release, then merge into
+`main`. The workflow skips versions already on npm. If no versions need publishing, it skips
+verification and packing in the publish workflow; the separate Verify workflow still runs.
 
-Each package publishes separately. If a run publishes only some packages before failing,
-check npm and rerun for each unpublished extension. npm does not let you overwrite a version.
+To retry, open **Actions → Publish to npm → Run workflow**, select `main`, and choose `all`
+or a single extension. If a previous run published only some extensions, the retry skips them.
 
 For a manual release from your own npm account, sign in with `npm login`, then run
 `just publish header` (or select another public extension).

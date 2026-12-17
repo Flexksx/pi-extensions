@@ -1,6 +1,8 @@
 name: Publish to npm
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       package:
@@ -24,18 +26,66 @@ jobs:
   pack:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    outputs:
+      packages: ${{ steps.plan.outputs.packages }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: cachix/install-nix-action@v31
-      - run: nix develop --command just install
-      - run: nix develop --command just verify
-      - run: git diff --exit-code
-      - run: nix develop --command just release-artifacts "$RUNNER_TEMP/npm" "$PACKAGE"
+      - name: Select unpublished versions
+        id: plan
+        shell: bash
         env:
-          PACKAGE: ${{ inputs.package }}
+          PACKAGE: ${{ inputs.package || 'all' }}
+        run: |
+          case "$PACKAGE" in
+            all) candidates=(header skills-inline subagents) ;;
+            header|skills-inline|subagents) candidates=("$PACKAGE") ;;
+            *) echo "Unknown package: $PACKAGE" >&2; exit 1 ;;
+          esac
+
+          unpublished=()
+          for package in "${candidates[@]}"; do
+            manifest="packages/$package/package.json"
+            name=$(jq -er '.name | strings | select(length > 0)' "$manifest")
+            version=$(jq -er '.version | strings | select(length > 0)' "$manifest")
+            versions=$(npm view "$name" versions --json --prefer-online --registry https://registry.npmjs.org/)
+            status=$(jq -er --arg version "$version" '
+              if type == "array" and length > 0 and all(.[]; type == "string") then
+                if index($version) == null then "unpublished" else "published" end
+              else
+                error("Expected a list of published versions")
+              end
+            ' <<< "$versions")
+            if [[ "$status" == unpublished ]]; then
+              unpublished+=("$package")
+            else
+              echo "Skipping $name@$version: already published"
+            fi
+          done
+          echo "packages=${unpublished[*]}" >> "$GITHUB_OUTPUT"
+      - uses: cachix/install-nix-action@v31
+        if: steps.plan.outputs.packages != ''
+      - run: nix develop --command just install
+        if: steps.plan.outputs.packages != ''
+      - run: nix develop --command just verify
+        if: steps.plan.outputs.packages != ''
+      - run: git diff --exit-code
+        if: steps.plan.outputs.packages != ''
+      - name: Pack selected extensions
+        if: steps.plan.outputs.packages != ''
+        shell: bash
+        env:
+          PACKAGES: ${{ steps.plan.outputs.packages }}
+        run: |
+          read -r -a packages <<< "$PACKAGES"
+          nix develop --command bash -euo pipefail -s -- "${packages[@]}" <<'BASH'
+          for package in "$@"; do
+            just release-artifacts "$RUNNER_TEMP/npm" "$package"
+          done
+          BASH
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.plan.outputs.packages != ''
         with:
           name: npm-packages
           path: ${{ runner.temp }}/npm/*.tgz
@@ -43,6 +93,7 @@ jobs:
 
   publish:
     needs: pack
+    if: needs.pack.outputs.packages != ''
     runs-on: ubuntu-latest
     environment: npm
     permissions:
