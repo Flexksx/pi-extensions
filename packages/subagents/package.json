@@ -1,6 +1,6 @@
 {
   "name": "@flexksx/pi-subagents",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Focused child Pi sessions.",
   "keywords": [
     "pi",
