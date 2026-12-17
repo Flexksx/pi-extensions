@@ -1,7 +1,4 @@
 pre-commit:
   commands:
-    format:
-      run: just format
-      stage_fixed: true
-    lint:
-      run: just lint
+    check-format:
+      run: just -- verify files {staged_files}

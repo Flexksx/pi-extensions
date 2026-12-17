@@ -40,8 +40,13 @@ just format # every package
 just format header
 just lint skills-inline
 just test subagents
-just verify header
+just verify header # lint, test, and pack one extension
+just verify files packages/header/src/index.ts flake.nix
+just verify # check formatting and verify the whole workspace
 ```
+
+The pre-commit hook runs `just verify files` on staged files. It reports formatting issues
+without rewriting files. Use `just format` to apply fixes.
 
 Every package owns a `Justfile`, a TypeScript configuration, and tests in `packages/<name>/tests`.
 Run `just sync` after adding or removing a package to regenerate native Just subcommand completion.

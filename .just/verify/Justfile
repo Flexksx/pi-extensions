@@ -4,8 +4,23 @@ set working-directory := "../.."
 default:
     just --justfile {{source_file()}} all
 
-all: header skills-inline subagents tui-design-tokens
+all: (files ".") header skills-inline subagents tui-design-tokens
 	nix flake check
+
+# Check formatting without writing to the selected paths.
+[positional-arguments]
+files +paths:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    for path in "$@"; do
+        case "$path" in
+            .|./|flake.nix|./flake.nix)
+                nixfmt --check flake.nix
+                break
+                ;;
+        esac
+    done
+    oxfmt --check --no-error-on-unmatched-pattern -- "$@"
 
 # Run `verify` for `header`.
 header:

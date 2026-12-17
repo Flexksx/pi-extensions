@@ -38,7 +38,7 @@
     "prepack": "node ../tui-design-tokens/scripts/vendor.mjs",
     "release": "pnpm publish --access public",
     "test": "find tests -name '*.test.ts' -print0 | xargs -r -0 node --experimental-transform-types --test",
-    "verify": "pnpm run format && pnpm run lint && pnpm run test && pnpm run pack"
+    "verify": "pnpm run lint && pnpm run test && pnpm run pack"
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "^1.10.0",

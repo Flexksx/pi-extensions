@@ -21,8 +21,9 @@ Run every workspace task through the root `Justfile`:
 - `just pack [package]`
 - `just publish <package>`
 - `just verify [package]`
+- `just verify files <path>...` (read-only formatting check)
 
-Omit `[package]` to run the action for every package. The root generates native Just subrecipes from direct subdirectories of `packages/` with both `package.json` and `Justfile`; run `just sync` after adding or removing a package. Adding one needs no root task change.
+Omit `[package]` to run the action for every package. Workspace verification also checks formatting without writing files. The root generates native Just subrecipes from direct subdirectories of `packages/` with both `package.json` and `Justfile`; run `just sync` after adding or removing a package. Adding one needs no root task change.
 
 Each extension owns its own `Justfile`, `tsconfig.json`, package manifest and tests.
 Source lives in `packages/<name>/src`, and tests live in `packages/<name>/tests`. Test observable behavior and keep Pi APIs at the boundary.

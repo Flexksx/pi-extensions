@@ -16,6 +16,6 @@
     "format": "oxfmt --write .",
     "lint": "pnpm run check && oxlint --deny-warnings .",
     "test": "node --experimental-transform-types --test tests/tokens.test.ts",
-    "verify": "pnpm run format && pnpm run lint && pnpm run test"
+    "verify": "pnpm run lint && pnpm run test"
   }
 }

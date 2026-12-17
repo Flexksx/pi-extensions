@@ -37,10 +37,32 @@ EOF
 				printf ' %s' "${action_packages[@]}"
 				printf '\n\tnixfmt flake.nix\n\toxfmt --write .\n\n'
 				;;
-			lint | verify)
+			lint)
 				printf 'all:'
 				printf ' %s' "${action_packages[@]}"
 				printf '\n\tnix flake check\n\n'
+				;;
+			verify)
+				printf 'all: (files ".")'
+				printf ' %s' "${action_packages[@]}"
+				printf '\n\tnix flake check\n\n'
+				cat <<'EOF'
+# Check formatting without writing to the selected paths.
+[positional-arguments]
+files +paths:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    for path in "$@"; do
+        case "$path" in
+            .|./|flake.nix|./flake.nix)
+                nixfmt --check flake.nix
+                break
+                ;;
+        esac
+    done
+    oxfmt --check --no-error-on-unmatched-pattern -- "$@"
+
+EOF
 				;;
 			publish)
 				cat <<'EOF'
