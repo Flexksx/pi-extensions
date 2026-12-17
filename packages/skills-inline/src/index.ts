@@ -5,6 +5,7 @@ import { Text } from "@earendil-works/pi-tui";
 
 import { pickSkill } from "./picker.ts";
 import { bindSkillPicker } from "./skill-picker-interaction.ts";
+import { registerSkillTool } from "./skill-tool.ts";
 import { type LoadedSkill, matchSkill, type Skill, SkillMatchKind } from "./skill.ts";
 
 const CUSTOM_TYPE = "user-invoked-skills";
@@ -29,6 +30,8 @@ const availableSkills = (pi: ExtensionAPI): Skill[] => {
 };
 
 export default (pi: ExtensionAPI) => {
+  registerSkillTool(pi);
+
   pi.on("session_start", (_event, ctx) => {
     if (ctx.mode !== "tui") {
       return;
