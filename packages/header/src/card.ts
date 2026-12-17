@@ -10,6 +10,7 @@ import {
   type VisibleFrame,
 } from "./box.ts";
 import { formatModelSubtitle, formatSpend, formatUsage, renderGauge } from "./format.ts";
+
 import type { LiveHeader } from "./header-state.ts";
 import type { Palette } from "./palette.ts";
 

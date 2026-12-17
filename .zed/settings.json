@@ -22,6 +22,23 @@
     }
   },
   "languages": {
+    "JavaScript": {
+      "format_on_save": "on",
+      "formatter": [
+        {
+          "language_server": {
+            "name": "oxfmt"
+          }
+        },
+        {
+          "code_action": "source.fixAll.oxc"
+        }
+      ],
+      "language_servers": ["oxfmt", "oxlint", "!biome", "..."],
+      "prettier": {
+        "allowed": false
+      }
+    },
     "JSON": {
       "format_on_save": "on",
       "formatter": [
@@ -31,6 +48,7 @@
           }
         }
       ],
+      "language_servers": ["oxfmt", "!biome", "..."],
       "prettier": {
         "allowed": false
       }
@@ -44,6 +62,24 @@
           }
         }
       ],
+      "language_servers": ["oxfmt", "!biome", "..."],
+      "prettier": {
+        "allowed": false
+      }
+    },
+    "JSX": {
+      "format_on_save": "on",
+      "formatter": [
+        {
+          "language_server": {
+            "name": "oxfmt"
+          }
+        },
+        {
+          "code_action": "source.fixAll.oxc"
+        }
+      ],
+      "language_servers": ["oxfmt", "oxlint", "!biome", "..."],
       "prettier": {
         "allowed": false
       }
@@ -57,6 +93,7 @@
           }
         }
       ],
+      "language_servers": ["oxfmt", "!biome", "..."],
       "prettier": {
         "allowed": false
       }
@@ -70,6 +107,7 @@
           }
         }
       ],
+      "language_servers": ["oxfmt", "..."],
       "prettier": {
         "allowed": false
       }
@@ -86,7 +124,15 @@
           "code_action": "source.fixAll.oxc"
         }
       ],
-      "language_servers": ["typescript-ls", "!vtsls", "!typescript-language-server", "..."],
+      "language_servers": [
+        "typescript-ls",
+        "oxfmt",
+        "oxlint",
+        "!biome",
+        "!vtsls",
+        "!typescript-language-server",
+        "..."
+      ],
       "prettier": {
         "allowed": false
       }
@@ -103,7 +149,15 @@
           "code_action": "source.fixAll.oxc"
         }
       ],
-      "language_servers": ["typescript-ls", "!vtsls", "!typescript-language-server", "..."],
+      "language_servers": [
+        "typescript-ls",
+        "oxfmt",
+        "oxlint",
+        "!biome",
+        "!vtsls",
+        "!typescript-language-server",
+        "..."
+      ],
       "prettier": {
         "allowed": false
       }
@@ -117,6 +171,7 @@
           }
         }
       ],
+      "language_servers": ["oxfmt", "!biome", "..."],
       "prettier": {
         "allowed": false
       }

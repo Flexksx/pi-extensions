@@ -4,7 +4,7 @@ set working-directory := "../.."
 default:
     just --justfile {{source_file()}} all
 
-all: header skills-inline subagents
+all: header skills-inline subagents tui-design-tokens
 	nix flake check
 
 # Run `verify` for `header`.
@@ -18,4 +18,8 @@ skills-inline:
 # Run `verify` for `subagents`.
 subagents:
 	cd packages/subagents && just verify
+
+# Run `verify` for `tui-design-tokens`.
+tui-design-tokens:
+	cd packages/tui-design-tokens && just verify
 

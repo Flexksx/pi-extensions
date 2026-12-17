@@ -6,10 +6,11 @@ import { visibleWidth } from "@earendil-works/pi-tui";
 
 import { MIN_TERMINAL_WIDTH } from "../src/box.ts";
 import { renderCard } from "../src/card.ts";
-import type { LiveHeader } from "../src/header-state.ts";
-import type { SessionStatus } from "../src/status.ts";
 import { renderStrip } from "../src/strip.ts";
 import { crowdedStatus, parityStatus, plainPalette, unknownUsageStatus } from "./support/fakes.ts";
+
+import type { LiveHeader } from "../src/header-state.ts";
+import type { SessionStatus } from "../src/status.ts";
 
 const FIXTURE_VERSION = "1.7.0";
 const FIXTURE_WIDTHS = [100, 80, 60, 40, 20];

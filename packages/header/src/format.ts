@@ -1,5 +1,6 @@
-import type { Palette, Tone } from "./palette.ts";
 import { type Effort, type ModelStatus, percentOf, type Usage } from "./status.ts";
+
+import type { Palette, Tone } from "./palette.ts";
 
 export const UNKNOWN_TOKENS_GLYPH = "…";
 export const UNKNOWN_VALUE_GLYPH = "—";

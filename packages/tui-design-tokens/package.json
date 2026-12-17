@@ -1,0 +1,21 @@
+{
+  "name": "@flexksx/tui-design-tokens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Visual tokens for terminal interfaces.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "scripts": {
+    "check": "tsc --noEmit -p tsconfig.json",
+    "format": "oxfmt --write .",
+    "lint": "pnpm run check && oxlint --deny-warnings .",
+    "test": "node --experimental-transform-types --test tests/tokens.test.ts",
+    "verify": "pnpm run format && pnpm run lint && pnpm run test"
+  }
+}

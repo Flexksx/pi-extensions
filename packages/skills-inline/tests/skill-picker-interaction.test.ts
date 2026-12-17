@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import { type PickerResult, PickerResultKind } from "../src/picker.ts";
 import { bindSkillPicker } from "../src/skill-picker-interaction.ts";
+
 import type { Skill } from "../src/skill.ts";
 
 const editorWithPicker = (

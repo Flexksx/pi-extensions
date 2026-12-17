@@ -1,25 +1,19 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ExtensionContext } from "@earendil-works/pi-coding-agent";
-
 import { readSessionStatus, sessionCost, shortenDirectory } from "../src/session.ts";
 
-interface ContextParts {
+type SessionContext = Parameters<typeof readSessionStatus>[0];
+type BranchEntries = Parameters<typeof sessionCost>[0];
+
+interface ContextParts extends Pick<SessionContext, "model" | "thinkingLevel"> {
   readonly tokens?: number | null;
   readonly contextWindow?: number;
-  readonly model?: {
-    readonly name?: string;
-    readonly id?: string;
-    readonly provider?: string;
-    readonly reasoning?: boolean;
-  };
-  readonly thinkingLevel?: string;
-  readonly branch?: readonly unknown[];
+  readonly branch?: BranchEntries;
   readonly cwd?: string;
 }
 
-const contextOf = (parts: ContextParts = {}): ExtensionContext => {
+const contextOf = (parts: ContextParts = {}): SessionContext => {
   return {
     cwd: parts.cwd ?? "/work",
     model: parts.model,
@@ -31,43 +25,52 @@ const contextOf = (parts: ContextParts = {}): ExtensionContext => {
       return {
         tokens: parts.tokens ?? null,
         contextWindow: parts.contextWindow ?? 0,
-        percent: null,
       };
     },
     sessionManager: {
-      getBranch: () => {
+      getEntries: () => {
         return parts.branch ?? [];
       },
     },
-  } as unknown as ExtensionContext;
+  };
 };
 
 const operator = { name: "Flexksx", home: "/home/flexksx" };
 const now = new Date(2024, 0, 1, 14, 0, 0);
 
-const assistantEntry = (total: number) => {
+const assistantEntry = (total: number): BranchEntries[number] => {
   return {
     type: "message",
     message: { role: "assistant", usage: { cost: { total } } },
   };
 };
 
-const costOf = (branch: readonly unknown[]): number => {
-  return sessionCost(branch as Parameters<typeof sessionCost>[0]);
-};
-
 test("the session cost sums assistant messages", () => {
-  const branch = [
+  const branch: BranchEntries = [
     assistantEntry(1.25),
     { type: "message", message: { role: "user" } },
-    { type: "model_change", provider: "anthropic" },
+    { type: "model_change" },
     assistantEntry(0.5),
   ];
-  assert.equal(costOf(branch), 1.75);
+  assert.equal(sessionCost(branch), 1.75);
 });
 
-test("the session cost ignores assistant messages without cost", () => {
-  assert.equal(costOf([{ type: "message", message: { role: "assistant" } }]), 0);
+test("the session cost includes usage recorded for subagents", () => {
+  const entries: BranchEntries = [
+    assistantEntry(1.25),
+    { type: "usage", usage: { cost: { total: 0.5 } } },
+  ];
+
+  assert.equal(sessionCost(entries), 1.75);
+});
+
+test("the session cost ignores assistant messages without usage or cost", () => {
+  const branch: BranchEntries = [
+    { type: "message", message: { role: "assistant" } },
+    { type: "message", message: { role: "assistant", usage: {} } },
+    { type: "message", message: { role: "assistant", usage: { cost: {} } } },
+  ];
+  assert.equal(sessionCost(branch), 0);
 });
 
 test("a directory under home is shortened", () => {
@@ -114,6 +117,17 @@ test("a missing model falls back to placeholders", () => {
     provider: "—",
     effort: { kind: "unavailable" },
   });
+});
+
+test("an empty model name falls back to its id, then to the placeholder", () => {
+  const withId = readSessionStatus(
+    contextOf({ model: { name: "", id: "model-id" } }),
+    operator,
+    now,
+  );
+  assert.equal(withId.model.name, "model-id");
+  const withoutId = readSessionStatus(contextOf({ model: { name: "", id: "" } }), operator, now);
+  assert.equal(withoutId.model.name, "no model");
 });
 
 test("a reasoning model without a thinking level reports off", () => {

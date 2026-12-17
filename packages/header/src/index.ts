@@ -1,4 +1,3 @@
-import type { ExtensionAPI, ExtensionContext, Theme } from "@earendil-works/pi-coding-agent";
 import { VERSION } from "@earendil-works/pi-coding-agent";
 
 import { renderCard } from "./card.ts";
@@ -6,6 +5,8 @@ import { type HeaderEvent, headerOf, type LiveHeader, reduceHeader } from "./hea
 import { type Palette, paletteOf } from "./palette.ts";
 import { type Operator, readOperator, readSessionStatus } from "./session.ts";
 import { renderStrip } from "./strip.ts";
+
+import type { ExtensionAPI, ExtensionContext, Theme } from "@earendil-works/pi-coding-agent";
 
 const FRAME_INTERVAL_MS = 70;
 const STRIP_MAX_ROWS = 4;

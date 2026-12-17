@@ -2,14 +2,23 @@
 set -euo pipefail
 
 actions=(format check lint test pack publish verify)
-mapfile -t packages < <(
-	find packages -mindepth 1 -maxdepth 1 -type d \
-		-exec test -f '{}/package.json' \; \
-		-exec test -f '{}/Justfile' \; \
-		-printf '%f\n' | sort
-)
+packages=()
+publishable_packages=()
+for directory in packages/*; do
+	if [[ -d "$directory" && -f "$directory/package.json" && -f "$directory/Justfile" ]]; then
+		packages+=("${directory##*/}")
+		if [[ "$(node -p 'require(process.argv[1]).private === true' "./$directory/package.json")" == false ]]; then
+			publishable_packages+=("${directory##*/}")
+		fi
+	fi
+done
 
 for action in "${actions[@]}"; do
+	action_packages=("${packages[@]}")
+	case "$action" in
+		pack | publish) action_packages=("${publishable_packages[@]}") ;;
+	esac
+
 	output=".just/$action/Justfile"
 	temporary="${output}.tmp"
 	{
@@ -25,12 +34,12 @@ EOF
 		case "$action" in
 			format)
 				printf 'all:'
-				printf ' %s' "${packages[@]}"
+				printf ' %s' "${action_packages[@]}"
 				printf '\n\tnixfmt flake.nix\n\toxfmt --write .\n\n'
 				;;
 			lint | verify)
 				printf 'all:'
-				printf ' %s' "${packages[@]}"
+				printf ' %s' "${action_packages[@]}"
 				printf '\n\tnix flake check\n\n'
 				;;
 			publish)
@@ -43,12 +52,12 @@ EOF
 				;;
 			*)
 				printf 'all:'
-				printf ' %s' "${packages[@]}"
+				printf ' %s' "${action_packages[@]}"
 				printf '\n\n'
 				;;
 		esac
 
-		for package in "${packages[@]}"; do
+		for package in "${action_packages[@]}"; do
 			printf '# Run `%s` for `%s`.\n' "$action" "$package"
 			printf '%s:\n\tcd packages/%s && just %s\n\n' "$package" "$package" "$action"
 		done

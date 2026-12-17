@@ -1,9 +1,13 @@
 {
+  "$schema": "https://cdn.jsdelivr.net/npm/oxlint@1.95.0/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import", "promise"],
   "categories": {
-    "correctness": "error"
+    "correctness": "error",
+    "suspicious": "error"
   },
   "options": {
     "typeAware": true,
+    "typeCheck": true,
     "denyWarnings": true,
     "reportUnusedDisableDirectives": "deny"
   },
@@ -11,19 +15,64 @@
     "eslint/arrow-body-style": ["error", "always"],
     "eslint/class-methods-use-this": "error",
     "eslint/complexity": ["error", 18],
+    "eslint/eqeqeq": ["error", "always"],
     "eslint/max-depth": ["error", 3],
     "eslint/max-params": ["error", 5],
+    "eslint/no-console": "error",
     "eslint/no-empty": "error",
     "eslint/no-nested-ternary": "error",
+    "eslint/no-param-reassign": "error",
+    "eslint/no-unneeded-ternary": "error",
+    "eslint/no-var": "error",
+    "eslint/prefer-const": "error",
+
+    "import/no-duplicates": "error",
+    "import/no-self-import": "error",
+
+    "promise/no-return-wrap": "error",
+    "promise/param-names": "error",
+
+    "typescript/await-thenable": "error",
+    "typescript/consistent-type-exports": "error",
+    "typescript/consistent-type-imports": [
+      "error",
+      {
+        "fixStyle": "inline-type-imports"
+      }
+    ],
+    "typescript/no-explicit-any": "error",
     "typescript/no-floating-promises": "error",
     "typescript/no-misused-promises": "error",
-    "unicorn/no-static-only-class": "error"
+    "typescript/no-non-null-assertion": "error",
+    "typescript/no-unnecessary-condition": "error",
+    "typescript/only-throw-error": "error",
+    "typescript/prefer-nullish-coalescing": "error",
+    "typescript/prefer-optional-chain": "error",
+    "typescript/switch-exhaustiveness-check": "error",
+
+    "unicorn/no-static-only-class": "error",
+    "unicorn/prefer-node-protocol": "error"
   },
   "overrides": [
     {
-      "files": ["**/tests/**"],
+      "files": ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"],
       "rules": {
-        "typescript/no-floating-promises": "off"
+        "typescript/consistent-return": "off"
+      }
+    },
+    {
+      "files": ["**/src/core/*/application/**/*.ts"],
+      "rules": {
+        "typescript/explicit-module-boundary-types": "error"
+      }
+    },
+    {
+      "files": ["**/tests/**", "**/*.test.ts", "**/*.spec.ts"],
+      "rules": {
+        "typescript/no-floating-promises": "off",
+        "typescript/no-explicit-any": "off",
+        "typescript/no-non-null-assertion": "off",
+        "eslint/no-console": "off"
       }
     }
   ]

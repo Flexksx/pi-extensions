@@ -37,6 +37,7 @@ Switching on a discriminated union beats a ternary chain. A lookup table beats a
 
 The root `.oxlintrc.json` and `.oxfmtrc.json` apply to every package, so a package is only linted correctly when its `tsconfig.json` includes the files it ships.
 `oxlint` runs with type-aware rules enabled, treats warnings as failures, and enforces the rule set from the `code-quality` skill: no nested ternaries, no empty blocks, no stateless class members and no static-only classes.
+The TypeScript compiler checks missing returns and unreachable code, including code after exhaustive switches. The lint config uses the compiler's return check for TypeScript.
 It also caps function complexity at 18, block nesting at 3 and parameters at 5; Pi callbacks need 5 parameters, so a wider signature belongs in an options object.
 The complexity cap is a ratchet set to the current worst function in `packages/header/src/index.ts`, not a target.
 `.oxfmtrc.json` sorts imports and `package.json` keys.

@@ -1,3 +1,4 @@
+import { roundedBorder, verticalDivider } from "#tui-design-tokens";
 import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 
 import type { Palette } from "./palette.ts";
@@ -24,14 +25,6 @@ const CELL_PADDING = 1;
 const TITLE_SLACK = 1;
 const EMPTY = "";
 const SPACE = " ";
-const BOX_TOP_LEFT = "╭";
-const BOX_TOP_RIGHT = "╮";
-const BOX_BOTTOM_LEFT = "╰";
-const BOX_BOTTOM_RIGHT = "╯";
-const BOX_HORIZONTAL = "─";
-const BOX_VERTICAL = "│";
-const BOX_TEE_TOP = "┬";
-const BOX_TEE_BOTTOM = "┴";
 
 const hiddenFrame: HiddenFrame = { kind: "hidden" };
 
@@ -82,25 +75,30 @@ const clippedTitle = (title: string, room: number): string => {
 export const topRow = (frame: VisibleFrame, title: string, palette: Palette): string => {
   const room = frame.kind === "single" ? frame.inner : frame.left;
   const clipped = clippedTitle(title, room);
-  const fill = BOX_HORIZONTAL.repeat(Math.max(0, room - visibleWidth(clipped) - TITLE_SLACK));
-  const left = `${BOX_TOP_LEFT}${BOX_HORIZONTAL}${clipped}${fill}`;
+  const fill = roundedBorder.horizontal.repeat(
+    Math.max(0, room - visibleWidth(clipped) - TITLE_SLACK),
+  );
+  const left = `${roundedBorder.topLeft}${roundedBorder.horizontal}${clipped}${fill}`;
   if (frame.kind === "single") {
-    return palette.tone("border", `${left}${BOX_TOP_RIGHT}`);
+    return palette.tone("border", `${left}${roundedBorder.topRight}`);
   }
-  const right = BOX_HORIZONTAL.repeat(frame.right);
-  return palette.tone("border", `${left}${BOX_TEE_TOP}${right}${BOX_TOP_RIGHT}`);
+  const right = roundedBorder.horizontal.repeat(frame.right);
+  return palette.tone(
+    "border",
+    `${left}${verticalDivider.topJunction}${right}${roundedBorder.topRight}`,
+  );
 };
 
 export const bottomRow = (frame: VisibleFrame, palette: Palette): string => {
   if (frame.kind === "single") {
-    const line = `${BOX_BOTTOM_LEFT}${BOX_HORIZONTAL.repeat(frame.inner)}${BOX_BOTTOM_RIGHT}`;
+    const line = `${roundedBorder.bottomLeft}${roundedBorder.horizontal.repeat(frame.inner)}${roundedBorder.bottomRight}`;
     return palette.tone("border", line);
   }
-  const left = BOX_HORIZONTAL.repeat(frame.left);
-  const right = BOX_HORIZONTAL.repeat(frame.right);
+  const left = roundedBorder.horizontal.repeat(frame.left);
+  const right = roundedBorder.horizontal.repeat(frame.right);
   return palette.tone(
     "border",
-    `${BOX_BOTTOM_LEFT}${left}${BOX_TEE_BOTTOM}${right}${BOX_BOTTOM_RIGHT}`,
+    `${roundedBorder.bottomLeft}${left}${verticalDivider.bottomJunction}${right}${roundedBorder.bottomRight}`,
   );
 };
 
@@ -109,7 +107,7 @@ const cellOf = (frame: SingleFrame, text: string): string => {
 };
 
 export const singleRow = (frame: SingleFrame, text: string, palette: Palette): string => {
-  const edge = palette.tone("border", BOX_VERTICAL);
+  const edge = palette.tone("border", roundedBorder.vertical);
   return `${edge}${cellOf(frame, text)}${edge}`;
 };
 
@@ -119,7 +117,7 @@ export const splitRow = (
   right: string,
   palette: Palette,
 ): string => {
-  const edge = palette.tone("border", BOX_VERTICAL);
+  const edge = palette.tone("border", roundedBorder.vertical);
   const leftCell = `${SPACE}${centreCell(left, frame.left - CELL_PADDING * 2)}${SPACE}`;
   const rightCell = `${SPACE}${padCell(right, frame.right - CELL_PADDING * 2)}${SPACE}`;
   return `${edge}${leftCell}${edge}${rightCell}${edge}`;

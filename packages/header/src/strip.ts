@@ -2,6 +2,7 @@ import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 
 import { bottomRow, singleFrameOf, singleRow, titleOf, topRow } from "./box.ts";
 import { formatModelSubtitle, formatSpend, formatUsage, renderGauge } from "./format.ts";
+
 import type { Activity, LiveHeader } from "./header-state.ts";
 import type { Palette } from "./palette.ts";
 

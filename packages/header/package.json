@@ -10,20 +10,30 @@
   "license": "MIT",
   "files": [
     "src/**/*.ts",
+    "vendor/tui-design-tokens.js",
     "CHANGELOG.md",
     "README.md",
     "!tests/**"
   ],
   "type": "module",
+  "imports": {
+    "#tui-design-tokens": "@flexksx/tui-design-tokens"
+  },
+  "publishConfig": {
+    "imports": {
+      "#tui-design-tokens": "./vendor/tui-design-tokens.js"
+    }
+  },
   "scripts": {
-    "format": "oxfmt --write .",
     "check": "tsc --noEmit -p tsconfig.json",
     "dependencies": "depcruise --config .dependency-cruiser.cjs src/index.ts",
+    "format": "oxfmt --write .",
     "lint": "pnpm run check && pnpm run dependencies && oxlint --deny-warnings .",
+    "pack": "node ../tui-design-tokens/scripts/check-packed-extension.mjs",
+    "prepack": "node ../tui-design-tokens/scripts/vendor.mjs",
+    "release": "pnpm publish --access public",
     "test": "find tests -name '*.test.ts' -print0 | xargs -r -0 node --experimental-transform-types --test",
-    "pack": "manifest=$(mktemp); trap 'rm -f \"$manifest\"' EXIT; pnpm pack --dry-run --json | tee \"$manifest\"; node --input-type=module -e 'import { readFileSync } from \"node:fs\"; const { files } = JSON.parse(readFileSync(process.argv[1], \"utf8\")); const tests = files.filter(({ path }) => path.includes(\"/tests/\")); if (tests.length > 0) { console.error(`Test files must not be published: ${tests.join(\", \")}`); process.exit(1); }' \"$manifest\"",
-    "verify": "pnpm run format && pnpm run lint && pnpm run test && pnpm run pack",
-    "release": "pnpm publish --access public"
+    "verify": "pnpm run format && pnpm run lint && pnpm run test && pnpm run pack"
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "^1.7.0",

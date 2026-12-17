@@ -4,7 +4,7 @@ This workspace publishes three independent Pi extensions:
 
 - `@flexksx/pi-header` renders a session header with model, context, cost, and working-directory details.
 - `@flexksx/pi-skills-inline` lets a user select and invoke skills with `$` and expands matching `$skill-name` or `/skill-name` references.
-- `@flexksx/pi-subagents` adds focused child Pi sessions through the `subagent` and `reply_to_subagent` tools.
+- `@flexksx/pi-subagents` runs delegated tasks in separate model contexts and lists them in the `/subagents` run browser.
 
 See [the subagents README](packages/subagents/README.md) for usage and architecture.
 

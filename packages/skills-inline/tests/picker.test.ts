@@ -1,15 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type {
-  ExtensionContext,
-  ExtensionUIContext,
-  KeybindingsManager,
-  Theme,
-} from "@earendil-works/pi-coding-agent";
 import { type Component, getKeybindings, type TUI } from "@earendil-works/pi-tui";
 
 import { PickerResultKind, pickSkill } from "../src/picker.ts";
+
+import type { Theme } from "@earendil-works/pi-coding-agent";
 
 const skills = [
   { name: "alpha", path: "/skills/alpha" },
@@ -18,25 +14,25 @@ const skills = [
 
 const openPicker = async () => {
   const opened = Promise.withResolvers<Component>();
-  const tui = {
+  const tui: Pick<TUI, "requestRender"> = {
     requestRender: () => {
       return undefined;
     },
-  } as TUI;
-  const theme = {
-    fg(_tone: string, text: string) {
+  };
+  const theme: Pick<Theme, "fg"> = {
+    fg(_tone, text) {
       return text;
     },
-  } as Theme;
-  const ui: Pick<ExtensionUIContext, "custom"> = {
-    custom(factory) {
-      return new Promise((resolve) => {
-        const component = factory(tui, theme, getKeybindings() as KeybindingsManager, resolve);
-        void Promise.resolve(component).then(opened.resolve, opened.reject);
-      });
-    },
   };
-  const result = pickSkill(skills, { ui } as ExtensionContext);
+  const result = pickSkill(skills, {
+    ui: {
+      custom(factory) {
+        return new Promise((resolve) => {
+          opened.resolve(factory(tui, theme, getKeybindings(), resolve));
+        });
+      },
+    },
+  });
   const overlay = await opened.promise;
   if (overlay.handleInput === undefined) {
     throw new Error("Skill picker does not handle input");

@@ -6,3 +6,4 @@ result-*
 # Node.js
 node_modules/
 *.tgz
+/packages/*/vendor/

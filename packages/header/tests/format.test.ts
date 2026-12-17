@@ -9,9 +9,10 @@ import {
   formatUsage,
   renderGauge,
 } from "../src/format.ts";
-import type { Palette } from "../src/palette.ts";
 import { knownUsage, spendOf, unknownUsage } from "../src/status.ts";
 import { plainPalette } from "./support/fakes.ts";
+
+import type { Palette } from "../src/palette.ts";
 
 test("token counts stay exact below one thousand", () => {
   assert.equal(formatTokens(0), "0");

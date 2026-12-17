@@ -27,14 +27,16 @@ export const matchSkill = (token: string, skills: Skill[]): SkillMatch => {
   if (exact) {
     return { kind: SkillMatchKind.MATCHED, skill: exact };
   }
-  const [first, second, ...rest] = skills.filter((skill) => {
+  const matches = skills.filter((skill) => {
     return skill.name.startsWith(token);
   });
+  const first = matches.at(0);
   if (!first) {
     return { kind: SkillMatchKind.UNMATCHED };
   }
+  const second = matches.at(1);
   if (!second) {
     return { kind: SkillMatchKind.MATCHED, skill: first };
   }
-  return { kind: SkillMatchKind.AMBIGUOUS, skills: [first, second, ...rest] };
+  return { kind: SkillMatchKind.AMBIGUOUS, skills: [first, second, ...matches.slice(2)] };
 };

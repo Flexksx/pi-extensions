@@ -1,104 +1,42 @@
-# subagents
+# Subagents
 
-Delegates focused tasks to child pi sessions that run inside the main pi process.
-Only the child's final report enters the main agent's context.
+The `subagent` tool runs a self-contained task in a separate Pi model context. Give it a two- or three-word kebab-case `title` such as `trace-build-steps`, a `task`, and a `doneWhen` completion criterion. Pass any relevant inputs in `context`. An optional `model` override uses `provider/model-id` form.
+In the terminal UI, the tool returns the run ID immediately. When the run ends, the chat shows a highlighted status and up to two lines from the report. The parent agent still receives the report as a follow-up message, and `/subagents` shows the full transcript.
+In other modes, the tool waits and returns the report directly.
 
-## Use
+## Terminal UI
 
-- The main agent calls the `subagent` tool with an agent name, a self-contained task, `background`, and optionally `model`.
-  `model` picks the model for that call only, in front of the agent file's `model` and the main session's model.
-- A widget above the editor shows each run: activity icon, last tool, last line of text, tokens, cost and model.
-- `/subagents` opens a run in an overlay with its live transcript.
-  Text typed there answers a pending question, steers a running agent, or resumes a finished one.
-  Ctrl+O expands tool rows, Ctrl+X aborts, Esc closes.
-- `/subagents gate` toggles review of the main agent's replies to subagents: send, edit, or reject with a note.
+- The panel above the editor shows up to two active runs as bullets, plus a count of any remaining runs. It hides when no runs are active.
+- `/subagents` opens a fuzzy search across runs in the current session, including finished ones. Search by title, task, or run ID, use the arrow keys to move, and press Enter to open details.
+- The details panel streams the child's messages and shows tool calls and results in Pi's message boxes. Scroll with the arrow or page keys, or use the mouse wheel in Pi's fullscreen mode. Home and End jump to the start and end. Ctrl+X stops a running child. Esc returns to search; Esc again closes the browser.
+- The details panel shows the child's model cost and reported cached input tokens. When the child settles, Pi records its model usage against the parent session, including for failed or stopped runs. The native footer and `/session` include that usage. Inherited tool calls still run through the parent's tool pipeline; the extension does not re-record their usage from the child transcript.
 
-## Agent files
+Run details and transcripts stay in memory until the parent session ends. Model usage follows the parent session's persistence. Tasks share the parent's Pi process and working directory but have separate prompts, context, and provider session IDs. This is not process or filesystem isolation.
+The transcript is read-only. The extension does not provide clarification or steering.
 
-Each `agents/<name>.md` defines one agent, and the file name is the agent name.
+## Tools
 
-```markdown
----
-description: Adversarial reviewer. Read-only. # required
-tools: read, grep, find, ls, bash # required, string or list
-model: openrouter/deepseek/deepseek-v4-flash # optional, default: main session's model
-thinking: low # optional, off|minimal|low|medium|high|xhigh|max
----
+At launch, each task inherits the parent's callable tools. Calls run through the parent session, including its validation and permission hooks. Pi does not forward model-only or hidden tools. The launcher is model-only, so delegated tasks cannot use it to launch more tasks.
 
-System prompt for the agent.
-```
+## Module boundaries
 
-Agent files load once per extension load, so run `/reload` after editing them.
-An invalid file disables the tool and its error names the file.
+`src/extension.ts` connects Pi hooks, the launcher, and the browser.
+`src/runtime/live-runs.ts` owns session-scoped run identity and transitions. It exposes snapshots without child session handles.
+`src/runtime/pi-child-run.ts` adapts a Pi child session to the run lifecycle. Session creation stays in `src/core/session/adapters/outbound/pi-session.ts`.
 
-## Architecture
+UI modules are grouped by concern:
 
-```mermaid
-flowchart LR
-  index --> command & manager & tools & ui
-  command --> manager & teleport["ui/teleport"]
-  tools["tools/ subagent, reply, bridge"] --> manager & protocol & proxy
-  manager --> session["child-session"] & run & proxy["tool-proxy"] & protocol & text
-  ui["ui/ widget, teleport, transcript, messages, subagent-row, glimpse, renderer-capture"] --> run & protocol
-  run --> agents & protocol
-  session --> agents
-```
+| Module                | Responsibility                                      |
+| --------------------- | --------------------------------------------------- |
+| `src/ui/active-runs/` | Show active runs above the editor                   |
+| `src/ui/run-browser/` | Search session runs and show details in one overlay |
+| `src/ui/run-result/`  | Show a compact completion preview in chat           |
+| `src/ui/shared/`      | UI utilities reused across concerns                 |
 
-| Module                 | Job                                                                                                           |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `src/index.ts`         | Composition root: builds the proxy and manager, registers tools, renderers, the command and events.           |
-| `src/command.ts`       | `/subagents`: picks a run and opens the teleport overlay.                                                     |
-| `src/manager.ts`       | Owns runs: spawn, drive, foreground wait, ask, reply, user input, abort, shutdown, messages to the main chat. |
-| `src/child-session.ts` | Builds one child `AgentSession` with the SDK.                                                                 |
-| `src/tool-proxy.ts`    | Splits an agent's tools into local built-ins and proxied main-session tools.                                  |
-| `src/run.ts`           | State of one run and its live activity.                                                                       |
-| `src/agents.ts`        | Loads and validates `agents/*.md`.                                                                            |
-| `src/protocol.ts`      | Tool names, chat message types, and the shapes shared by tools and renderers.                                 |
-| `src/text.ts`          | Result truncation and error text.                                                                             |
-| `src/tools/`           | Tool definitions only: `subagent`, `reply_to_subagent`, and the child's bridge tools.                         |
-| `src/ui/`              | Rendering only: widget, teleport overlay, transcript, chat boxes, tool row, glimpse line, renderer capture.   |
+Dependency Cruiser allows imports within a concern and from a concern into `src/ui/shared/`. It rejects imports between concerns and imports from shared UI code back into either concern.
 
-`.dependency-cruiser.cjs` enforces the layering: no cycles, leaves import nothing local, `manager` knows no tools or UI, `tools/` never render, `ui/` never drives runs, and only `index.ts` wires.
-Check it from this directory:
+The widget can coexist with either browser page. The browser has one visible page while open, and the details panel requires a selected run. Search receives run summaries, including finished runs. The details panel offers Stop only for running snapshots and emits an action value. The browser asks the registry to stop the run, and the registry rechecks eligibility.
 
-```bash
-npx -y -p typescript -p dependency-cruiser@16 depcruise --config .dependency-cruiser.cjs src/index.ts
-```
+The browser frame uses glyphs from the private workspace package `@flexksx/tui-design-tokens`. The published extension includes its own copy. Subagents owns sizing and Pi theme colors.
 
-## How it works
-
-- `child-session.ts` creates each child with the SDK: an in-memory session, no extensions, skills or context files, and the agent body as the system prompt.
-- Built-in tools (`read`, `bash`, `edit`, `write`, `grep`, `find`, `ls`) run in the child.
-- Other allowed tools are proxied: the child's call runs through `executeTool()` of the latest main-session `subagent` call, so main-session hooks and permission prompts apply.
-- The spawn and reply tools are never given to a child, so subagents cannot nest.
-- Children get two bridge tools.
-  `message_parent` sends a one-way update.
-  `ask_parent` waits for `reply_to_subagent` or a direct answer from the overlay, and runs sequentially so a run has at most one open question.
-- A foreground `subagent` call returns early when the child asks a question.
-  The run then continues in the background, and its result arrives as a message that starts a main-agent turn.
-- Only prompts from the main agent report back with a result.
-  Answers, steers and follow-ups typed in the overlay stay with the subagent.
-- The child knows this routing: its system prompt explains it, overlay messages arrive labelled as from the user, and `ask_parent` answers say who gave them.
-  When the user asks it to report something to the parent, it sends the content with `message_parent`.
-- Each run logs who interacted with it and how.
-  Closing the overlay after typing in it adds one note to the main chat with that log, the status, and the latest answer, without starting a turn.
-  The next result the main agent receives also lists interactions it has not seen yet.
-- Each run records the session generation it started in.
-  `session_shutdown` bumps the generation first, so children that settle later never send into a closed session.
-- Tools often finish in milliseconds, so the widget keeps a tool's icon visible for 1.5 s after it ends.
-
-## Rendering through pi-compact-tools
-
-Tool-row renderers such as pi-compact-tools resolve through the main session's `ExtensionRunner`, which extensions cannot reach.
-`installRendererCapture()` wraps `ExtensionRunner.prototype.resolveToolRenderers` to remember that runner the first time the main chat draws a tool row.
-The overlay then resolves child rows through the same chain, so they match the main chat.
-The wrapper and the runner live on `globalThis`, because `/reload` re-evaluates this module but not pi's prototype.
-If the remembered runner is stale, rows fall back to native rendering.
-
-## Known limits
-
-- Pi records proxied tool calls under the latest `subagent` call, even when another child made them.
-- Proxied tools stop working after a session switch until the main agent calls `subagent` again.
-- Finished runs stay in memory until the session ends.
-- In print mode (`pi -p`) pi exits when the main agent settles, so background results are lost.
-- Children share the working directory, so two writing children can edit the same file.
+Run `just verify subagents` from the workspace root.

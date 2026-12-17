@@ -1,5 +1,6 @@
-import type { Palette } from "../../src/palette.ts";
 import { knownUsage, spendOf, unknownUsage } from "../../src/status.ts";
+
+import type { Palette } from "../../src/palette.ts";
 
 export const plainPalette: Palette = {
   tone: (_tone, text) => {

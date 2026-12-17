@@ -1,6 +1,7 @@
 import { decodeKittyPrintable, type EditorComponent, isKeyRelease } from "@earendil-works/pi-tui";
 
 import { type PickerResult, PickerResultKind } from "./picker.ts";
+
 import type { Skill } from "./skill.ts";
 
 type SkillPickerInteraction =

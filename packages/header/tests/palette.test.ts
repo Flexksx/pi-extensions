@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { Theme, ThemeColor } from "@earendil-works/pi-coding-agent";
-
 import { paletteOf, type Tone } from "../src/palette.ts";
+
+import type { Theme, ThemeColor } from "@earendil-works/pi-coding-agent";
 
 type ThemeStyle = Parameters<Theme["style"]>[1];
 
@@ -34,8 +34,13 @@ const expectedColour: Record<Tone, ThemeColor> = {
   danger: "error",
 };
 
-for (const [tone, colour] of Object.entries(expectedColour) as [Tone, ThemeColor][]) {
+const isTone = (tone: string): tone is Tone => {
+  return Object.hasOwn(expectedColour, tone);
+};
+
+for (const [tone, colour] of Object.entries(expectedColour)) {
   test(`tone ${tone} uses the ${colour} theme colour`, () => {
+    assert.ok(isTone(tone));
     const { theme } = recordingTheme();
     assert.equal(paletteOf(theme).tone(tone, "x"), `[${colour}]x`);
   });

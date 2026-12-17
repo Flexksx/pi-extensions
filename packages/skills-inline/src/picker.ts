@@ -1,13 +1,17 @@
-import type { ExtensionContext } from "@earendil-works/pi-coding-agent";
+import { roundedBorder } from "#tui-design-tokens";
 import {
+  type Component,
   fuzzyFilter,
   Input,
   type Keybinding,
+  type KeybindingsManager,
   SelectList,
   truncateToWidth,
+  type TUI,
 } from "@earendil-works/pi-tui";
 
 import type { Skill } from "./skill.ts";
+import type { ExtensionUIContext, Theme } from "@earendil-works/pi-coding-agent";
 
 type PickerAction = "cancel" | "confirm" | "navigate" | "edit-query";
 
@@ -32,11 +36,23 @@ export type PickerResult =
   | { kind: PickerResultKind.SELECTED; name: string }
   | { kind: PickerResultKind.CANCELLED };
 
+interface PickerUI {
+  custom(
+    factory: (
+      tui: Pick<TUI, "requestRender">,
+      theme: Pick<Theme, "fg">,
+      keybindings: Pick<KeybindingsManager, "matches">,
+      done: (result: PickerResult) => void,
+    ) => Component,
+    options: Parameters<ExtensionUIContext["custom"]>[1],
+  ): Promise<PickerResult>;
+}
+
 export const pickSkill = (
   skills: readonly Skill[],
-  ctx: ExtensionContext,
+  ctx: { ui: PickerUI },
 ): Promise<PickerResult> => {
-  return ctx.ui.custom<PickerResult>(
+  return ctx.ui.custom(
     (tui, theme, keybindings, done) => {
       const input = new Input({ prompt: "$" });
       input.focused = true;
@@ -71,13 +87,21 @@ export const pickSkill = (
         capturesViewportInput: true,
         render(width: number) {
           const innerWidth = Math.max(1, width - 2);
-          const topBorder = theme.fg("accent", `╭${"─".repeat(innerWidth)}╮`);
-          const bottomBorder = theme.fg("accent", `╰${"─".repeat(innerWidth)}╯`);
+          const horizontal = roundedBorder.horizontal.repeat(innerWidth);
+          const topBorder = theme.fg(
+            "accent",
+            `${roundedBorder.topLeft}${horizontal}${roundedBorder.topRight}`,
+          );
+          const bottomBorder = theme.fg(
+            "accent",
+            `${roundedBorder.bottomLeft}${horizontal}${roundedBorder.bottomRight}`,
+          );
+          const edge = theme.fg("accent", roundedBorder.vertical);
           const rows = [...list.render(innerWidth), ...input.render(innerWidth)];
           return [
             topBorder,
             ...rows.map((row) => {
-              return `${theme.fg("accent", "│")}${truncateToWidth(row, innerWidth, "", true)}${theme.fg("accent", "│")}`;
+              return `${edge}${truncateToWidth(row, innerWidth, "", true)}${edge}`;
             }),
             bottomBorder,
           ];
@@ -92,17 +116,19 @@ export const pickSkill = (
           const action = control?.[1] ?? "edit-query";
           switch (action) {
             case "cancel":
-              return done({ kind: PickerResultKind.CANCELLED });
+              done({ kind: PickerResultKind.CANCELLED });
+              break;
             case "confirm": {
               const selected = list.getSelectedItem();
               if (selected) {
-                return done({ kind: PickerResultKind.SELECTED, name: selected.value });
+                done({ kind: PickerResultKind.SELECTED, name: selected.value });
               }
-              return;
+              break;
             }
             case "navigate":
               list.handleInput(data);
-              return tui.requestRender();
+              tui.requestRender();
+              break;
             case "edit-query": {
               const previousQuery = input.getValue();
               input.handleInput(data);
@@ -110,7 +136,8 @@ export const pickSkill = (
               if (query !== previousQuery) {
                 list = makeList(query);
               }
-              return tui.requestRender();
+              tui.requestRender();
+              break;
             }
           }
         },

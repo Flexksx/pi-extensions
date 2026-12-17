@@ -68,7 +68,7 @@ export default (pi: ExtensionAPI) => {
 
   pi.on("before_agent_start", async (event, ctx) => {
     if (event.messageType !== "user" || !/[/$]/.test(event.prompt)) {
-      return;
+      return undefined;
     }
 
     const skills = availableSkills(pi);
@@ -112,7 +112,7 @@ export default (pi: ExtensionAPI) => {
       }
     }
     if (loaded.length === 0) {
-      return;
+      return undefined;
     }
 
     return {
