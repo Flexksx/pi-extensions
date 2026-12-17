@@ -48,8 +48,39 @@ Run `just sync` after adding or removing a package to regenerate native Just sub
 
 ## Release
 
-Update the target package's `version` and `CHANGELOG.md`, then run:
+The [Publish to npm workflow](.github/workflows/publish.yml) verifies the workspace, packs
+the selected extensions, and publishes through npm trusted publishing. It never publishes
+the private `tui-design-tokens` package.
 
-```sh
-just publish header
-```
+### One-time setup
+
+1. Merge the workflow into `main`. In GitHub **Settings → Environments**, create `npm`.
+   Add required reviewers and allow deployments only from the `main` branch.
+2. On npmjs.com, open **Settings → Trusted publishing** for each of `@flexksx/pi-header`,
+   `@flexksx/pi-skills-inline`, and `@flexksx/pi-subagents`. Add a GitHub Actions trusted
+   publisher with these values:
+
+   | Field                | Value                  |
+   | -------------------- | ---------------------- |
+   | Organization or user | `Flexksx`              |
+   | Repository           | `pi-extensions`        |
+   | Workflow filename    | `publish.yml`          |
+   | Environment          | `npm`                  |
+   | Allowed actions      | Enable **npm publish** |
+
+3. Complete the first successful publish within two days of creating each trusted publisher.
+   No `NPM_TOKEN` secret is needed. After the first successful run, set **Publishing access**
+   on npm to **Require two-factor authentication and disallow tokens**. This still permits the
+   trusted workflow.
+
+### Publish a release
+
+Update the release versions and changelogs on `main`. On GitHub, open **Actions → Publish to npm
+→ Run workflow**, select `main` and `all` or a single extension, then approve the `npm`
+deployment after verification passes.
+
+Each package publishes separately. If a run publishes only some packages before failing,
+check npm and rerun for each unpublished extension. npm does not let you overwrite a version.
+
+For a manual release from your own npm account, sign in with `npm login`, then run
+`just publish header` (or select another public extension).

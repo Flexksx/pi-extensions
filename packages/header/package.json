@@ -8,6 +8,11 @@
     "pi-package"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Flexksx/pi-extensions.git",
+    "directory": "packages/header"
+  },
   "files": [
     "src/**/*.ts",
     "vendor/tui-design-tokens.js",

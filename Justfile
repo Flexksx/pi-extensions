@@ -21,3 +21,20 @@ install:
     pnpm install --frozen-lockfile
     lefthook install
     just sync
+
+# Build npm tarballs for one extension or all public extensions.
+release-artifacts destination package="all":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    destination={{quote(destination)}}
+    selected={{quote(package)}}
+    case "$selected" in
+        all) packages=(header skills-inline subagents) ;;
+        header|skills-inline|subagents) packages=("$selected") ;;
+        *) echo 'Choose all, header, skills-inline, or subagents.' >&2; exit 1 ;;
+    esac
+    mkdir -p "$destination"
+    destination="$(realpath "$destination")"
+    for package in "${packages[@]}"; do
+        (cd "packages/$package" && node ../tui-design-tokens/scripts/check-packed-extension.mjs "$destination")
+    done

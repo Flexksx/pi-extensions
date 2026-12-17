@@ -1,0 +1,65 @@
+name: Publish to npm
+
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Extensions to publish
+        type: choice
+        options:
+          - all
+          - header
+          - skills-inline
+          - subagents
+        default: all
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  pack:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v31
+      - run: nix develop --command just install
+      - run: nix develop --command just verify
+      - run: git diff --exit-code
+      - run: nix develop --command just release-artifacts "$RUNNER_TEMP/npm" "$PACKAGE"
+        env:
+          PACKAGE: ${{ inputs.package }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-packages
+          path: ${{ runner.temp }}/npm/*.tgz
+          if-no-files-found: error
+
+  publish:
+    needs: pack
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: npm-packages
+          path: ${{ runner.temp }}/npm
+      - name: Publish tarballs with npm trusted publishing
+        shell: bash
+        run: |
+          for tarball in "$RUNNER_TEMP"/npm/*.tgz; do
+            test -f "$tarball"
+            npm publish "$tarball" --access public --ignore-scripts --registry https://registry.npmjs.org/
+          done
